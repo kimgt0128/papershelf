@@ -12,8 +12,10 @@ export PAPERSHELF_DB_PORT=25483
 docker compose -p papershelf-tickets up -d --wait
 ./scripts/setup-model.sh
 python3 scripts/fetch_corpus.py corpus/ticket-100
-./gradlew bootRun --args='--server.port=28183 --papershelf.worker-count=4 --papershelf.poll-ms=100 --papershelf.embedding-batch-size=16 --papershelf.chunk.strategy=WINDOW --papershelf.chunk.max-tokens=256 --papershelf.chunk.overlap-tokens=64'
+./gradlew bootRun --args='--server.port=28183 --papershelf.worker-count=4 --papershelf.poll-ms=100 --papershelf.embedding-batch-size=16 --papershelf.embedding-window-batches=4 --papershelf.chunk.strategy=WINDOW --papershelf.chunk.max-tokens=256 --papershelf.chunk.overlap-tokens=64'
 ```
+
+위 명령은 기존 티켓 실험의 정렬 범위인 64개 청크를 사용한다. 128개 청크로 비교하려면 `--papershelf.embedding-window-batches=8`로 실행한다. 두 조건 모두 모델에는 최대 16개씩 전달한다.
 
 [`manifest.txt`](../corpus/ticket-100/manifest.txt)는 실험에 쓴 100개 버전을 고정한다. 다운로드 스크립트는 [원문 목록](../corpus/ticket-100/inventory.csv)의 SHA-256과 HTML을 대조한다. 원문을 이미 모아 두었다면 `--reuse-shard <HTML이_있는_디렉터리>`를 덧붙인다.
 

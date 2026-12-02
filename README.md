@@ -39,18 +39,18 @@ API는 기본 `http://localhost:8080`, DB는 `127.0.0.1:15433`에서 열린다. 
 curl -fL https://arxiv.org/html/2508.13397v1 -o corpus/demo-01/2508.13397v1.html
 ```
 
-20편 또는 100편으로 여러 워커를 비교하려면 고정된 논문 묶음을 내려받고 샤드로 나눈다. 워커 하나가 한 번에 샤드 하나를 처리한다. 아래 예시에서는 서버를 빈 실험 DB에 연결하고, 별도 터미널에서 마지막 명령을 실행한다. 재실행 시 DB에 이미 있는 버전은 임베딩을 건너뛴다. [논문 목록과 출처](corpus/README.md)
+manifest 하나를 접수하면 서버가 서로 다른 논문 버전마다 티켓 한 장을 발급한다. 먼저 일을 마친 워커가 다음 논문을 가져간다. 아래 예시에서는 빈 실험 DB에 서버를 연결하고 별도 터미널에서 마지막 명령을 실행한다. 이미 색인된 버전은 임베딩을 건너뛴다. [100편 실험 재현과 티켓 조회](docs/paper-tickets.md) · [논문 목록과 출처](corpus/README.md)
 
 ```sh
 python3 scripts/fetch_corpus.py corpus/pilot-20
-python3 scripts/shard_corpus.py corpus/pilot-20 runs/pilot-shards --shards 4
-./gradlew bootRun --args='--papershelf.corpus-root=runs/pilot-shards --papershelf.worker-count=4 --papershelf.poll-ms=100'
-python3 scripts/bench_ingest.py --corpus-root runs/pilot-shards --shard pilot-1 --shard pilot-2 --shard pilot-3 --shard pilot-4 --out runs/ingest-four.json
+./gradlew bootRun --args='--papershelf.worker-count=4 --papershelf.poll-ms=100'
+python3 scripts/bench_ingest.py --corpus-root corpus --shard pilot-20 --out runs/ingest-four.json
 ```
 
 | 서버 설정 | 기본값 | 영향 |
 | --- | --- | --- |
-| `papershelf.worker-count` | 1 | 동시에 선점할 수 있는 샤드 수. 임베딩·쓰기가 진행되는 동안 워커별 DB 연결을 사용하므로 검색과 lease 갱신용 연결도 남겨 둔다. |
+| `papershelf.worker-count` | 1 | 동시에 처리할 수 있는 논문 수. 검색과 티켓 임대 갱신에 사용할 DB 연결도 남겨 둔다. |
+| `papershelf.poll-ms` | 1000 | 워커가 다음 티켓을 조회하기까지의 기본 대기(ms). 선점 경합이 이어지면 최대 8배까지 늘어난다. |
 | `papershelf.embedding-batch-size` | 16 | 모델에 한 번에 전달하는 청크 수와 JDBC 쓰기 배치 크기 |
 | `papershelf.embedding-window-batches` | 4 | 최대 4개 배치 안에서 비슷한 길이의 청크끼리 임베딩해 패딩을 줄이고, DB에는 원래 순서대로 쓴다. 1로 설정하면 기존의 문서 순서 배치를 사용한다. |
 | `papershelf.chunk.max-tokens` | 256 | 청크 하나의 특수 토큰 포함 최대 길이. 지원 범위는 16~256이다. |
@@ -77,7 +77,7 @@ Content-Type: application/json
 {"jobId":"087b49aa-296c-45c1-a99a-b07ce86f1333","runId":"4c051714-1841-47c7-a265-81d0f8070da4","shardId":"demo-01","status":"QUEUED"}
 ```
 
-반환된 `Location`에서 `QUEUED → PROCESSING → COMPLETED` 상태를 조회한다. 실패하면 `FAILED`와 `failedStage`(manifest, read, parse, store, index)를 반환한다. 중간 실패 전에 저장한 논문은 조회할 수 있다. 입력을 고치고 새 `runId`로 접수하면 같은 원문은 중복 저장하지 않는다. 워커가 종료되면 5분 lease 만료 후 다른 워커가 작업을 이어받는다.
+반환된 `Location`에서 전체 작업의 상태를 조회한다. 모든 티켓이 성공하면 `COMPLETED`가 된다. 한 편이 실패해도 나머지 티켓을 처리하고, 마지막 티켓까지 끝나면 `FAILED`와 처음 기록한 `failedStage`를 반환한다. manifest 자체를 읽을 수 없으면 바로 `FAILED`가 된다. 입력을 고치고 새 `runId`로 접수하면 이미 색인된 버전은 건너뛴다. 워커가 종료되면 마지막 임대 갱신에서 5분 뒤 다른 워커가 해당 논문을 다시 가져갈 수 있다.
 
 ```bash
 curl http://localhost:8080/papers/2508.13397/versions/1/paragraphs/47

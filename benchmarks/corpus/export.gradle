@@ -39,3 +39,11 @@ tasks.register('countChunks', JavaExec) {
     classpath = corpusExport.runtimeClasspath
     mainClass = 'io.github.kimgt0128.papershelf.index.CorpusChunkCounts'
 }
+
+tasks.register('profileWorkload', JavaExec) {
+    group = 'verification'
+    description = 'Profile full-paper tokens and production 256/64 chunks: --args="<shard-dir> <new-output.csv> [model-dir]"'
+    dependsOn corpusExport.classesTaskName
+    classpath = corpusExport.runtimeClasspath
+    mainClass = 'io.github.kimgt0128.papershelf.index.CorpusWorkloadProfile'
+}

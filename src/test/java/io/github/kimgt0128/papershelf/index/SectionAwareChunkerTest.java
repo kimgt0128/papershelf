@@ -16,6 +16,7 @@ class SectionAwareChunkerTest {
             assertThat(chunks).extracting(SectionAwareChunker.Chunk::startOffset)
                     .containsExactly(0, 190 * 5, 380 * 5);
             assertThat(chunks.getFirst().text()).isEqualTo("word ".repeat(254));
+            assertThat(chunks).extracting(SectionAwareChunker.Chunk::tokenCount).containsExactly(256, 256, 132);
             assertThat(chunks.get(1).text().length() + chunks.get(1).startOffset()
                     - chunks.getLast().startOffset()).isEqualTo(64 * 5);
         }
@@ -31,10 +32,22 @@ class SectionAwareChunkerTest {
             var restored = new StringBuilder();
             for (var chunk : chunks) {
                 assertThat(chunk.startOffset()).isEqualTo(restored.length());
-                assertThat(tokenizer.encode(chunk.text(), true, false).getIds().length).isLessThanOrEqualTo(20);
+                assertThat(chunk.tokenCount()).isLessThanOrEqualTo(20)
+                        .isEqualTo(tokenizer.encode(chunk.text(), true, false).getIds().length);
                 restored.append(chunk.text());
             }
             assertThat(restored.toString()).isEqualTo(text);
+        }
+    }
+
+    @Test
+    void shortWindowCountsModelSpecialTokensAndPreservesTheOriginalText() throws Exception {
+        try (var tokenizer = new MiniLmConfiguration().tokenizer(Path.of("models/minilm"))) {
+            var text = "  [CLS] café 😀 [MASK] [SEP]  ";
+            var chunker = new SectionAwareChunker(tokenizer, 256, 64, SectionAwareChunker.Strategy.WINDOW);
+            var chunks = chunker.split(List.of(new PaperParagraph(7, "", text, "urn:short")));
+            assertThat(chunks).containsExactly(new SectionAwareChunker.Chunk(7, 0, text,
+                    tokenizer.encode(text, true, false).getIds().length));
         }
     }
 
@@ -57,7 +70,8 @@ class SectionAwareChunkerTest {
             for (var chunk : chunks) {
                 assertThat(chunk.paragraphId()).isEqualTo(47);
                 assertThat(chunk.startOffset()).isEqualTo(restored.length());
-                assertThat(tokenizer.encode(chunk.text(), true, false).getIds().length).isLessThanOrEqualTo(256);
+                assertThat(chunk.tokenCount()).isLessThanOrEqualTo(256)
+                        .isEqualTo(tokenizer.encode(chunk.text(), true, false).getIds().length);
                 restored.append(chunk.text());
             }
             assertThat(restored.toString()).isEqualTo(text);

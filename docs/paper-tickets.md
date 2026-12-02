@@ -28,6 +28,8 @@ python3 scripts/bench_ingest.py --base http://127.0.0.1:28183 \
 
 결과에서 `manifestVersions=100`, `completed=true`와 `jobs[0].jobId`를 확인한다. 같은 DB에서 새 작업을 접수하면 이미 색인된 버전은 임베딩을 건너뛴다. 전체 적재 시간을 다시 잴 때는 새 Compose 프로젝트 이름과 빈 DB 볼륨을 사용한다. 서버 종료 후 `docker compose -p papershelf-tickets stop`으로 실험 DB를 멈춘다.
 
+각 실험의 힙·RSS·GC를 같이 기록하려면 적재 명령에 `--jvm-pid <서비스_PID>`를 추가한다. [JVM 메모리 측정과 그래프](jvm-metrics.md)
+
 ## 티켓의 상태와 재시도 확인하기
 
 첫 번째 워커가 manifest를 읽고 고유한 논문 버전마다 티켓을 만든다. 이 단계는 한 DB 트랜잭션으로 끝난다. 같은 `runId`와 `shardId`로 접수하면 기존 작업 ID를 돌려준다. 티켓 번호는 큐에 들어간 순서를 나타내며 여러 워커의 완료 순서는 달라질 수 있다.

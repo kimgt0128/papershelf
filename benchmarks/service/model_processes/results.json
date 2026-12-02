@@ -1,0 +1,36 @@
+[
+  {
+    "workers": 4,
+    "runs": 1,
+    "medianSeconds": 329.148354,
+    "minSeconds": 329.148354,
+    "maxSeconds": 329.148354,
+    "meanCpuPercent": 12.028930817610062,
+    "medianEmbeddingSumMs": 1165043.6644880003,
+    "medianJdbcSumMs": 74050.25954599994,
+    "maxObservedIndexOverlap": 4,
+    "vectorCounts": [
+      32881
+    ],
+    "checksums": [
+      "d89f31e0699cb2445f94f8835b40d49f"
+    ]
+  },
+  {
+    "workers": 8,
+    "runs": 1,
+    "medianSeconds": 300.737275458,
+    "minSeconds": 300.737275458,
+    "maxSeconds": 300.737275458,
+    "meanCpuPercent": 15.96726618705036,
+    "medianEmbeddingSumMs": 2103469.8669190006,
+    "medianJdbcSumMs": 121392.50434200004,
+    "maxObservedIndexOverlap": 8,
+    "vectorCounts": [
+      32881
+    ],
+    "checksums": [
+      "d89f31e0699cb2445f94f8835b40d49f"
+    ]
+  }
+]

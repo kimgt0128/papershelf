@@ -78,7 +78,8 @@ class JvmMetrics:
             self.collectors = [base64.b64decode(name).decode("utf-8") for name in names]
             self.gc_fields = [field + c for c in self.collectors for field in ("gc_count::", "gc_collection_ms::")]
             self.writer = csv.DictWriter(self.file, fieldnames=[
-                "sample_time_unix_ms", "phase", *MEMORY, *self.gc_fields, "rss_error", "error"])
+                "sample_time_unix_ms", "phase", "target_uptime_ms", "process_cpu_ns",
+                *MEMORY, *self.gc_fields, "rss_error", "error"])
             self.writer.writeheader()
             self.sample("start")
             if self.disconnected:
@@ -96,7 +97,7 @@ class JvmMetrics:
             try:
                 self.probe.stdin.write("\n")
                 self.probe.stdin.flush()
-                fields = [*MEMORY[:-1], *self.gc_fields]
+                fields = ["target_uptime_ms", "process_cpu_ns", *MEMORY[:-1], *self.gc_fields]
                 values = [int(value) for value in read_line(self.probe, 3)]
                 if len(values) != len(fields):
                     raise ValueError("Incomplete JVM snapshot")

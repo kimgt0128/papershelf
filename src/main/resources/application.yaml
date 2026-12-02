@@ -1,4 +1,7 @@
 spring:
+  flyway:
+    placeholders:
+      papershelfDimensions: ${papershelf.embedding-dimensions:384}
   datasource:
     url: jdbc:postgresql://localhost:${PAPERSHELF_DB_PORT:15433}/papershelf
     username: papershelf

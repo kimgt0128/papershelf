@@ -1,7 +1,11 @@
 package io.github.kimgt0128.papershelf.ingest;
 
+import io.github.kimgt0128.papershelf.index.PaperParagraph;
+import io.github.kimgt0128.papershelf.index.PaperParagraphStore;
+import io.github.kimgt0128.papershelf.index.PassageVectorWriter;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -9,18 +13,21 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = "papershelf.worker-enabled=false")
+@SpringBootTest(properties = {"papershelf.worker-enabled=false", "papershelf.embedding-batch-size=1"})
 @AutoConfigureMockMvc
 @Transactional
 class IngestionWorkerTest {
@@ -35,6 +42,8 @@ class IngestionWorkerTest {
     @Autowired IngestQueue queue;
     @Autowired JdbcTemplate jdbc;
     @Autowired MockMvc mvc;
+    @Autowired PaperParagraphStore paragraphs;
+    @Autowired PassageVectorWriter vectors;
 
     private IngestJob enqueue(String shard) {
         var job = jobs.submit(new SubmitIngestRequest(UUID.randomUUID(), shard));
@@ -98,8 +107,32 @@ class IngestionWorkerTest {
         jdbc.update("UPDATE ingest_jobs SET lease_until='-infinity' WHERE job_id=?", job.jobId());
         var recovered = queue.claim().orElseThrow();
         assertThat(queue.renew(old)).isFalse();
+        assertThat(queue.renewActive(List.of(old))).isZero();
+        assertThat(queue.renewActive(List.of(old, recovered))).isEqualTo(1);
         queue.finish(recovered, null);
         queue.finish(old, "read");
         assertThat(jobs.find(job.jobId()).orElseThrow().status()).isEqualTo("COMPLETED");
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void failedSecondBatchLeavesNoVisiblePassagesAndCanBeRetried() {
+        String paper = "test-" + UUID.randomUUID();
+        var valid = new PaperParagraph(1, "", "First paragraph.", "urn:test:1");
+        var missingParent = new PaperParagraph(2, "", "Second paragraph.", "urn:test:2");
+        try {
+            paragraphs.save(paper, 1, "test", List.of(valid));
+            assertThatThrownBy(() -> vectors.index(paper, 1, List.of(valid, missingParent)))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+            String count = "SELECT count(*) FROM passages WHERE paper_id=?";
+            assertThat(jdbc.queryForObject(count, Integer.class, paper)).isZero();
+            vectors.index(paper, 1, List.of(valid));
+            vectors.index(paper, 1, List.of(valid));
+            assertThat(jdbc.queryForObject(count, Integer.class, paper)).isEqualTo(1);
+        } finally {
+            jdbc.update("DELETE FROM passages WHERE paper_id=?", paper);
+            jdbc.update("DELETE FROM paper_paragraphs WHERE paper_id=?", paper);
+            jdbc.update("DELETE FROM paper_versions WHERE paper_id=?", paper);
+        }
     }
 }

@@ -1,0 +1,165 @@
+[
+  {
+    "name": "initial-window1",
+    "inputVersions": 20,
+    "newVersions": 20,
+    "newPassages": 2498,
+    "elapsedSeconds": 190.294,
+    "embeddingSeconds": 164.0149,
+    "jdbcBatchSeconds": 19.812,
+    "jobs": [
+      {
+        "shard": "pilot-1",
+        "runId": "5d80540c-2422-438e-81e5-0445fdd0a880",
+        "submitS": 4.349998198449612e-05,
+        "jobId": "965ea05c-df90-41bd-8848-084384e2c7e9",
+        "status": "COMPLETED",
+        "firstProcessingS": 1.8057393750059418,
+        "lastProcessingS": 18.640345291001722,
+        "endS": 22.530621041019913
+      },
+      {
+        "shard": "pilot-2",
+        "runId": "5d80540c-2422-438e-81e5-0445fdd0a880",
+        "submitS": 1.7793148750206456,
+        "jobId": "1b7d2247-05c8-4ac0-a0b1-c1b404fe61e4",
+        "status": "COMPLETED",
+        "firstProcessingS": 22.533032374980394,
+        "lastProcessingS": 31.073300082993228,
+        "endS": 43.12962474999949
+      },
+      {
+        "shard": "pilot-3",
+        "runId": "5d80540c-2422-438e-81e5-0445fdd0a880",
+        "submitS": 1.786698375013657,
+        "jobId": "9df17ca6-f15a-4bb0-9bb9-b5400837b0ee",
+        "status": "COMPLETED",
+        "firstProcessingS": 43.52679908298887,
+        "lastProcessingS": 153.06528687500395,
+        "pollErrors": 1,
+        "lastPollError": "HTTP Error 500: ",
+        "endS": 156.80261183297262
+      },
+      {
+        "shard": "pilot-4",
+        "runId": "5d80540c-2422-438e-81e5-0445fdd0a880",
+        "submitS": 1.791293249989394,
+        "jobId": "b3af7669-82e8-4f4f-8a96-728f7a43d4ae",
+        "status": "COMPLETED",
+        "pollErrors": 1,
+        "lastPollError": "timed out",
+        "firstProcessingS": 156.80465287499828,
+        "lastProcessingS": 190.08405733300606,
+        "endS": 190.2939572079922
+      }
+    ],
+    "backend": "PGlite 0.5.12, pgvector 0.8.7",
+    "workers": 1
+  },
+  {
+    "name": "initial-window4",
+    "inputVersions": 20,
+    "newVersions": 20,
+    "newPassages": 2498,
+    "elapsedSeconds": 51.4272,
+    "embeddingSeconds": 40.7282,
+    "jdbcBatchSeconds": 7.5508,
+    "jobs": [
+      {
+        "shard": "pilot-1",
+        "runId": "c53731c5-1f46-461a-9060-d5250b35d602",
+        "submitS": 2.0499981474131346e-05,
+        "jobId": "e2cfe5d7-d230-4cd1-bcb7-33cfa24466f0",
+        "status": "COMPLETED",
+        "firstProcessingS": 1.7229978339746594,
+        "lastProcessingS": 6.753815958974883,
+        "endS": 9.068863958993461
+      },
+      {
+        "shard": "pilot-2",
+        "runId": "c53731c5-1f46-461a-9060-d5250b35d602",
+        "submitS": 0.32102674996713176,
+        "jobId": "2d196bc9-87b5-4aec-a3cc-bfc0d91bfeed",
+        "status": "COMPLETED",
+        "firstProcessingS": 9.073557541996706,
+        "lastProcessingS": 16.114232041989453,
+        "endS": 16.349593333958182
+      },
+      {
+        "shard": "pilot-3",
+        "runId": "c53731c5-1f46-461a-9060-d5250b35d602",
+        "submitS": 0.32724299997789785,
+        "jobId": "2640b5cc-f00e-492e-8cd4-af6f4e0a7570",
+        "status": "COMPLETED",
+        "firstProcessingS": 28.094475999998394,
+        "lastProcessingS": 34.732345666969195,
+        "endS": 38.78687179199187
+      },
+      {
+        "shard": "pilot-4",
+        "runId": "c53731c5-1f46-461a-9060-d5250b35d602",
+        "submitS": 0.3311899169930257,
+        "jobId": "3f8dcbd0-5813-4b49-b05e-9841a8393886",
+        "status": "COMPLETED",
+        "firstProcessingS": 38.79187641694443,
+        "lastProcessingS": 51.21674224996241,
+        "endS": 51.42721454199636
+      }
+    ],
+    "backend": "PGlite 0.5.12, pgvector 0.8.7",
+    "workers": 1
+  },
+  {
+    "name": "20-to-100",
+    "inputVersions": 100,
+    "newVersions": 80,
+    "newPassages": 8136,
+    "elapsedSeconds": 199.1966,
+    "embeddingSeconds": 155.399,
+    "jdbcBatchSeconds": 36.9647,
+    "jobs": [
+      {
+        "shard": "pilot-1",
+        "runId": "76e0b081-843a-4a88-98fd-bf645968c1ad",
+        "submitS": 1.3417040463536978e-05,
+        "jobId": "c5e9ab64-954c-4831-bc3d-80da3f25177b",
+        "status": "COMPLETED",
+        "firstProcessingS": 0.46926908305613324,
+        "lastProcessingS": 63.867956375004724,
+        "endS": 71.84365637501469
+      },
+      {
+        "shard": "pilot-2",
+        "runId": "76e0b081-843a-4a88-98fd-bf645968c1ad",
+        "submitS": 0.22180500003742054,
+        "jobId": "3b2abd62-4117-4dc1-aa24-df4fdb8d9ff2",
+        "status": "COMPLETED",
+        "firstProcessingS": 71.85404737503268,
+        "lastProcessingS": 127.15139016701141,
+        "endS": 129.5333388330182
+      },
+      {
+        "shard": "pilot-3",
+        "runId": "76e0b081-843a-4a88-98fd-bf645968c1ad",
+        "submitS": 0.23350095801288262,
+        "jobId": "2687275c-8fc2-4ce1-a8e5-b3ebd4f338e0",
+        "status": "COMPLETED",
+        "firstProcessingS": 129.5354461670504,
+        "lastProcessingS": 162.67788325005677,
+        "endS": 165.0063411250012
+      },
+      {
+        "shard": "pilot-4",
+        "runId": "76e0b081-843a-4a88-98fd-bf645968c1ad",
+        "submitS": 0.24020833300892264,
+        "jobId": "ac8d6917-de2d-42e5-ae39-4aab24c60c47",
+        "status": "COMPLETED",
+        "firstProcessingS": 165.00827287504217,
+        "lastProcessingS": 198.97758704202715,
+        "endS": 199.19655616703676
+      }
+    ],
+    "backend": "PGlite 0.5.12, pgvector 0.8.7",
+    "workers": 1
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "fresh1536": {
+    "columnDimensions": 1536,
+    "storedVectorDimensions": 1536,
+    "hnswIndex": true,
+    "defaultMiniLmStartup": "rejected (model produces 384 dimensions)",
+    "claimedProfile": false
+  },
+  "populated384UpgradeTo1536": {
+    "migration": "rejected",
+    "remainingRows": 1,
+    "remainingDimensions": 384
+  },
+  "existing384Profile": {
+    "defaultMiniLmStartup": "accepted",
+    "chunkOverlapChangedFrom0To64": "rejected",
+    "tokenizerChecksumChanged": "rejected",
+    "profileUnchanged": true
+  }
+}

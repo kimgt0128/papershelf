@@ -1,0 +1,132 @@
+[
+  {
+    "question": "How many separate times was each MPI benchmark run to demonstrate reproducibility?",
+    "paperId": "2508.13397",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 47,
+          "quote": "Each benchmark was run 10 separate times"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "In the DistributedANN evaluation, how many vectors did each index slice contain and what numeric representation did it use?",
+    "paperId": "2509.06046",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 24,
+          "quote": "50 billion 384-dimensional int8 vectors"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "Which processors did the authors use when benchmarking STZ streaming compression?",
+    "paperId": "2509.01626",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 67,
+          "quote": "two 64-core, 2.25 GHz, AMD EPYC 7742 processors"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "Which DeepSpeed optimizer stage did the authors integrate their MLP-Offload library with?",
+    "paperId": "2509.02480",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 38,
+          "quote": "standalone open-source library integrated with DeepSpeed ZeRO-3"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "What computation does the CPU-bound endpoint perform in the Nanos and Docker comparison?",
+    "paperId": "2509.07891",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 21,
+          "quote": "100-iteration SHA-256 hashing loop"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "On which machine did the noise-injection authors run the three hardware-characterization benchmarks shown in Figure 5?",
+    "paperId": "2509.08446",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 28,
+          "quote": "all three benchmarks executed on an Amazon Graviton 3 system"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "Which application and problem-size range were used for the static reuse-profile scaling experiment?",
+    "paperId": "2509.18684",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 42,
+          "quote": "2mm application and progressively scaled the dataset from Mini to Large"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "How long could each method spend building one index in the experimental comparison of in-memory graph-based vector search?",
+    "paperId": "2509.05750",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 83,
+          "quote": "at most 48 hours to build a single index"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "In the MaM algorithm for redistributing data, which window access mode lets several drains read in parallel in Algorithm 2?",
+    "paperId": "2509.05248",
+    "version": 2,
+    "evidence": [
+      [
+        {
+          "paragraphId": 32,
+          "quote": "access to these windows is performed in shared mode by the drains"
+        }
+      ]
+    ]
+  },
+  {
+    "question": "In the Waltz compression experiments, how large was the F2FS partition and which codec did F2FS use?",
+    "paperId": "2509.05365",
+    "version": 1,
+    "evidence": [
+      [
+        {
+          "paragraphId": 79,
+          "quote": "partition size of F2FS is 200GB, and the compression algorithm for F2FS is ZSTD"
+        }
+      ]
+    ]
+  }
+]

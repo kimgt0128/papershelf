@@ -1,0 +1,10 @@
+workers,method,source_line,blocked_node_enters
+2,add,296,4
+2,add,297,1
+2,searchBaseLayer,596,13
+2,searchBaseLayer,598,4
+4,add,296,17
+4,add,297,3
+4,mutuallyConnectNewElement,386,4
+4,searchBaseLayer,596,45
+4,searchBaseLayer,598,26

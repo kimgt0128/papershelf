@@ -1,0 +1,21 @@
+paper_id,title,source_url,html_bytes,sha256
+2508.13397v1,Optimizing Allreduce Operations for Heterogeneous Architectures with Multiple Processes per GPU,https://arxiv.org/html/2508.13397v1,160851,2059c04f8346cdaafc9d945bb0dfb7ad5c994824ac7e2c5f1db0d9885575eed4
+2509.01811v1,Optimal Parallel Scheduling under Concave Speedup Functions,https://arxiv.org/html/2509.01811v1,473509,e49735a67b0efe0ee8a664315c2f4a2ec53f533477d6b086108f9a1615026692
+2509.02457v1,Safe Memory Reclamation Techniques,https://arxiv.org/html/2509.02457v1,2152713,d174a03e6cce471f593e7f29284e2cbc9fa1393fe8c1ddeac98599f69c182b5f
+2509.05750v1,Toward Efficient and Scalable Design of In-Memory Graph-Based Vector Search,https://arxiv.org/html/2509.05750v1,317290,03db936e71d00618c000b4fd49cf5e7fd3445ffe5a1a90b81cf7ac873f69a4ed
+2509.06046v1,DistributedANN: Efficient Scaling of a Single DiskANN Graph Across Thousands of Computers,https://arxiv.org/html/2509.06046v1,141621,742b28fa822af1122d782ede3e5b463579a8d8a064ecf1efc6de46bdb4570dce
+2509.01229v1,LiquidGEMM: Hardware-Efficient W4A8 GEMM Kernel for High-Performance LLM Serving,https://arxiv.org/html/2509.01229v1,251634,169fc3fef6b19843d82ec05574925f91a49a6bda3f155c95a7e6821eff63481c
+2509.01425v1,"HiCR, an Abstract Model for Distributed Heterogeneous Programming",https://arxiv.org/html/2509.01425v1,321782,b53d96275fe3ab9c27896803db2b5d68b19de32e51e9e8b57d1abfd87e2a96e2
+2509.01626v1,STZ: A High Quality and High Speed Streaming Lossy Compression Framework for Scientific Data,https://arxiv.org/html/2509.01626v1,281223,966cf2dbf3e56e253e679e2ad9cfaa76d2aae801b97bfc710bc3bb8bbb60b88e
+2509.02480v1,"MLP-Offload: Multi-Level, Multi-Path Offloading for LLM Pre-training to Break the GPU Memory Wall",https://arxiv.org/html/2509.02480v1,241284,00c9288487aebd4c4f5f45260e4c54158966b4df45aea22d9f4fe50dca374b30
+2509.03018v1,Mycroft: Tracing Dependencies in Collective Communication Towards Reliable LLM Training,https://arxiv.org/html/2509.03018v1,244360,0e0c0b621bfcd1aaf6a3275a179d78e53d181a7db71f39695159d4a2112dca91
+2509.03104v1,The High Cost of Keeping Warm: Characterizing Overhead in Serverless Autoscaling Policies,https://arxiv.org/html/2509.03104v1,153631,c81985dc22bdb5d35bb984c11f482f30ae6422ca06ddb083370346aa956ac84a
+2509.03653v1,Combining Performance and Productivity: Accelerating the Network Sensing Graph Challenge with GPUs and Commodity Data Science Software,https://arxiv.org/html/2509.03653v1,127392,613e8a6cef9c7bbd1104306e98dfdcaf9fa4d25ec8d2ec5471526c11bf88d39d
+2509.05248v2,Dynamic reconfiguration for malleable applications using RMA,https://arxiv.org/html/2509.05248v2,256883,c87a38e2cf9f3ae1ac42a5a7760d9a9c503bc766f19d0800bf849c5ee920b966
+2509.04594v1,High Performance Matrix Multiplication,https://arxiv.org/html/2509.04594v1,89058,f35a727445a68810060e22d833e91be06acc2db7e3dfbe89dad128baba00c23b
+2509.05365v1,Waltz: Temperature-Aware Cooperative Compression for High-Performance Compression-Based CSDs,https://arxiv.org/html/2509.05365v1,236009,05d6197d9a6b7f392fa66515f977ad270933b415836cb9c7d5d4766c979647c5
+2509.07891v1,Unikernels vs. Containers: A Runtime-Level Performance Comparison for Resource-Constrained Edge Workloads,https://arxiv.org/html/2509.07891v1,100881,ff52453e87820eb6a33d57f764c05314e62f643bc6154b8388e9481528b3b779
+2509.08446v1,Noise Injection for Performance Bottleneck Analysis,https://arxiv.org/html/2509.08446v1,351463,8938f861ddd6f75e291519ac9eb8deb559e2a5c5623e6beb2effd722729570a8
+2509.08632v1,Memshare: Memory Sharing for Multicore Computation in R with an Application to Feature Selection by Mutual Information using PDE,https://arxiv.org/html/2509.08632v1,129373,174b83e3d785480fa985a65fbd1980162782467010a8fd636598d3409db56204
+2509.18684v1,Static Estimation of Reuse Profiles for Arrays in Nested Loops,https://arxiv.org/html/2509.18684v1,242653,29e43f1c9fbf5e1e6106b0bcfe5d7eaef8ed48480029d89156839ded5933433a
+2509.10236v2,Stencil-Lifting: Hierarchical Recursive Lifting System for Extracting Summary of Stencil Kernel in Legacy Codes,https://arxiv.org/html/2509.10236v2,984387,c19194a2f6b92802617d24ad712b5ecd5bad24c87147941310a2aae9eaa64424

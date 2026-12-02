@@ -1,0 +1,176 @@
+--- HnswIndex.java
++++ HnswIndex.java
+@@ -16,9 +16,11 @@
+ import java.nio.file.Files;
+ import java.nio.file.Path;
+ import java.util.*;
+-import java.util.concurrent.ThreadLocalRandom;
++import java.util.concurrent.*;
++import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.concurrent.atomic.AtomicReferenceArray;
+ import java.util.concurrent.locks.*;
++import java.util.function.IntConsumer;
+ 
+ /**
+  * Implementation of {@link Index} that implements the hnsw algorithm.
+@@ -206,6 +208,10 @@
+      */
+     @Override
+     public boolean add(TItem item) {
++        return add(item, null);
++    }
++
++    private boolean add(TItem item, List<Backlink> pending) {
+         if (immutable) {
+             throw new UnsupportedOperationException("Index is immutable");
+         }
+@@ -332,7 +338,7 @@
+                                 }
+ 
+ 
+-                                mutuallyConnectNewElement(newNode, topCandidates, level);
++                                mutuallyConnectNewElement(newNode, topCandidates, level, pending);
+ 
+                             }
+                         }
+@@ -360,7 +366,7 @@
+ 
+     private void mutuallyConnectNewElement(Node<TItem> newNode,
+                                            PriorityQueue<NodeIdAndDistance<TDistance>> topCandidates,
+-                                           int level) {
++                                           int level, List<Backlink> pending) {
+ 
+         int bestN = level == 0 ? this.maxM0 : this.maxM;
+ 
+@@ -380,6 +386,11 @@
+             }
+ 
+             newItemConnections.add(selectedNeighbourId);
++
++            if (pending != null) {
++                pending.add(new Backlink(selectedNeighbourId, level, newNodeId));
++                continue;
++            }
+ 
+             Node<TItem> neighbourNode = nodes.get(selectedNeighbourId);
+ 
+@@ -423,6 +434,119 @@
+                     }
+                 }
+             }
++        }
++    }
++
++    // PaperShelf experiment: a single bulk-insert caller owns the index until this call returns.
++    // Normal add() still links both directions immediately, including while the baseline is seeded.
++    private static final class Backlink {
++        final int target, level, source;
++        Backlink(int target, int level, int source) {
++            this.target = target;
++            this.level = level;
++            this.source = source;
++        }
++    }
++
++    private static final class TargetLayer {
++        final int target, level;
++        final MutableIntList additions = new IntArrayList();
++
++        TargetLayer(int target, int level) {
++            this.target = target;
++            this.level = level;
++        }
++    }
++
++    @Override
++    public void addAll(Collection<TItem> items, int numThreads, ProgressListener listener, int progressInterval)
++            throws InterruptedException {
++        int width = Integer.getInteger("hnsw.group.size", 64);
++        if (width <= 0 || numThreads <= 0 || progressInterval <= 0)
++            throw new IllegalArgumentException("Window size, workers and progress interval must be positive");
++        List<TItem> input = new ArrayList<>(items);
++        ExecutorService pool = Executors.newFixedThreadPool(numThreads, new NamedThreadFactory("indexer-%d"));
++        long totalEdges = 0, totalGroups = 0;
++        try {
++            for (int start = 0; start < input.size();) {
++                final int offset = start;
++                int size = Math.min(width, input.size() - start);
++                List<List<Backlink>> proposals = new ArrayList<>(size);
++                for (int i = 0; i < size; i++) proposals.add(new ArrayList<>());
++                parallelStage(pool, numThreads, size, i -> add(input.get(offset + i), proposals.get(i)));
++
++                // Append in input order for each target. Layers of the same node have distinct lists.
++                Map<Long, TargetLayer> groups = new LinkedHashMap<>();
++                for (List<Backlink> incoming : proposals) {
++                    totalEdges += incoming.size();
++                    for (Backlink edge : incoming) {
++                        long key = ((long) edge.target << 32) | (edge.level & 0xffffffffL);
++                        TargetLayer group = groups.computeIfAbsent(key, k -> new TargetLayer(edge.target, edge.level));
++                        group.additions.add(edge.source);
++                    }
++                }
++                List<TargetLayer> work = new ArrayList<>(groups.values());
++                totalGroups += work.size();
++                parallelStage(pool, numThreads, work.size(), i -> mergeBacklinks(work.get(i)));
++                for (int done = start + 1; done <= offset + size; done++) {
++                    if (done == input.size() || done % progressInterval == 0)
++                        listener.updateProgress(done, input.size());
++                }
++                start += size;
++            }
++        } finally {
++            pool.shutdownNow();
++        }
++        if (Boolean.getBoolean("hnsw.group.stats"))
++            System.err.printf("Backlinks proposed=%d target-layer groups=%d%n", totalEdges, totalGroups);
++    }
++
++    private static void parallelStage(ExecutorService pool, int workers, int count, IntConsumer work)
++            throws InterruptedException {
++        AtomicInteger next = new AtomicInteger();
++        List<Callable<Void>> tasks = new ArrayList<>();
++        for (int i = 0; i < Math.min(workers, count); i++) {
++            tasks.add(() -> {
++                for (int item = next.getAndIncrement(); item < count; item = next.getAndIncrement())
++                    work.accept(item);
++                return null;
++            });
++        }
++        for (Future<Void> job : pool.invokeAll(tasks)) {
++            try {
++                job.get();
++            } catch (ExecutionException error) {
++                throw new UncategorizedIndexException("Batch stage failed", error.getCause());
++            }
++        }
++    }
++
++    private void mergeBacklinks(TargetLayer group) {
++        Node<TItem> target = nodes.get(group.target);
++        int cap = group.level == 0 ? maxM0 : maxM;
++        synchronized (target) {
++            MutableIntList existing = target.connections[group.level];
++            MutableIntList additions = group.additions;
++            // Every source proposes this target at most once in this layer. A promoted entry point
++            // or one of its outgoing edges can already have installed the same directed edge.
++            for (int i = additions.size() - 1; i >= 0; i--) {
++                if (existing.contains(additions.get(i))) additions.removeAtIndex(i);
++            }
++            if (existing.size() + additions.size() <= cap) {
++                existing.addAll(additions);
++                return;
++            }
++            Comparator<NodeIdAndDistance<TDistance>> farthestFirst =
++                    Comparator.<NodeIdAndDistance<TDistance>>naturalOrder().reversed();
++            PriorityQueue<NodeIdAndDistance<TDistance>> candidates = new PriorityQueue<>(farthestFirst);
++            TVector targetVector = target.item.vector();
++            existing.forEach(id -> candidates.add(new NodeIdAndDistance<>(id,
++                    distanceFunction.distance(targetVector, nodes.get(id).item.vector()), maxValueDistanceComparator)));
++            additions.forEach(id -> candidates.add(new NodeIdAndDistance<>(id,
++                    distanceFunction.distance(nodes.get(id).item.vector(), targetVector), maxValueDistanceComparator)));
++            getNeighborsByHeuristic2(candidates, cap);
++            existing.clear();
++            while (!candidates.isEmpty()) existing.add(candidates.poll().nodeId);
+         }
+     }
+ 

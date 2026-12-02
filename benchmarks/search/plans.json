@@ -1,0 +1,55 @@
+{
+  "engine": {
+    "postgres": "PostgreSQL 18.6 (PGlite 0.5.12) on wasm32-unknown-emscripten, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+    "pgvector": "0.8.7"
+  },
+  "fixtureVectors": 7680,
+  "cases": {
+    "exact_global": {
+      "executedIndexes": [
+        "paper_paragraphs_pkey",
+        "passages_pkey"
+      ],
+      "candidates": 20,
+      "versions": [
+        2
+      ],
+      "exactFallback": false
+    },
+    "hnsw_global": {
+      "executedIndexes": [
+        "paper_paragraphs_pkey",
+        "passages_embedding_hnsw",
+        "passages_pkey"
+      ],
+      "candidates": 20,
+      "versions": [
+        2
+      ],
+      "exactFallback": false
+    },
+    "hnsw_pinned": {
+      "executedIndexes": [
+        "passages_pkey"
+      ],
+      "candidates": 20,
+      "versions": [
+        1
+      ],
+      "exactFallback": false
+    },
+    "hnsw_global_underfill": {
+      "executedIndexes": [
+        "paper_paragraphs_pkey",
+        "passages_embedding_hnsw",
+        "passages_pkey"
+      ],
+      "candidates": 20,
+      "versions": [
+        2
+      ],
+      "exactFallback": true
+    }
+  },
+  "underfillMatchedExactOrder": true
+}

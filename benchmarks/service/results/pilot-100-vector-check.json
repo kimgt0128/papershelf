@@ -1,0 +1,19 @@
+{
+  "corpus": "pilot-100",
+  "papers": 100,
+  "dimensions": 384,
+  "reference": "default MiniLM exporter, batch 16 in source order",
+  "candidate": "Spring service pgvector COPY ordered by paper_id, version, paragraph_id, start_offset; 4-batch length window during incremental load",
+  "sameSourceKeys": 10634,
+  "verifiedCoordinates": 4083456,
+  "exactlyEqualVectors": 9881,
+  "exactlyEqualCoordinates": 3817131,
+  "minCosineSimilarity": 0.9999999999995952,
+  "maxCoordinateDelta": 7.748603820800781e-07,
+  "sourceKeySha256": "c654b1b4aabcb3db10231d48ce045a666ac3ea0359a3f4d8e969e26c463b6100",
+  "referenceFingerprintSha256": "0e9f10a3bbc759e181f504c6c91985675a2b11aec38693bfd3d22040e04b2229",
+  "candidateFingerprintSha256": "7e34fc3ad6f0907c2a83b75e21b5a251a48ebe698feee04c9396fedf5d60765c",
+  "fingerprintFormat": "numeric tuple order; UTF-8 tab-separated paper_id/version/paragraph_id/start_offset + LF followed by 384 little-endian IEEE-754 float32 values (key hash uses key bytes alone)",
+  "referenceTsvSha256": "1a5b3c0942f88be479c7e475e30dedd354221dd6500985f7f2715e2a61aedd7e",
+  "candidateTsvSha256": "af64d88283ddfe656e0642108ea31d74debe63312c72181943cbae87a6037e11"
+}

@@ -1,0 +1,5 @@
+mode,index,scope,questions,requests,evidence_recall_at_5,mrr_at_5,context_precision_at_5,server_p95_ms,exact_fallbacks
+VECTOR,EXACT,global,10,20,0.2,0.083,0.083,129.56,0
+HYBRID,EXACT,global,10,20,0.5,0.27,0.27,281.95,0
+VECTOR,HNSW,global,10,20,0.2,0.083,0.083,12.56,0
+HYBRID,HNSW,global,10,20,0.5,0.27,0.27,71.49,0

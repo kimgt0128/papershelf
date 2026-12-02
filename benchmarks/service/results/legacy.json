@@ -1,0 +1,92 @@
+{
+  "runId": "a264fe69-869f-450b-9599-cc18a2b929ed",
+  "jobs": [
+    {
+      "jobId": "2b5e23d6-86a0-423b-b228-45208d6b060d",
+      "runId": "a264fe69-869f-450b-9599-cc18a2b929ed",
+      "shardId": "pilot-1",
+      "status": "COMPLETED"
+    },
+    {
+      "jobId": "6015acf0-2048-4f72-9b17-5fafb44d5b80",
+      "runId": "a264fe69-869f-450b-9599-cc18a2b929ed",
+      "shardId": "pilot-2",
+      "status": "COMPLETED"
+    },
+    {
+      "jobId": "77bfa995-80b4-400e-8fea-682ead729b02",
+      "runId": "a264fe69-869f-450b-9599-cc18a2b929ed",
+      "shardId": "pilot-3",
+      "status": "COMPLETED"
+    },
+    {
+      "jobId": "c93513f2-7974-439c-9bc3-99dc49cc42e9",
+      "runId": "a264fe69-869f-450b-9599-cc18a2b929ed",
+      "shardId": "pilot-4",
+      "status": "COMPLETED"
+    }
+  ],
+  "elapsedSeconds": 139.4259,
+  "paperCount": 20,
+  "docsPerSecond": 0.1434,
+  "revision": "6562993",
+  "backend": "PGlite 0.5.12 (PostgreSQL 18.6, pgvector 0.8.7), in-memory multiplexed; Mac arm64; JDK 21.0.6",
+  "embedding": "Spring AI all-MiniLM-L6-v2 (384), original batch 16, no overlap",
+  "workers": 1,
+  "shards": 4,
+  "pollMs": 100,
+  "jvmActiveProcessorCount": 4,
+  "timer": "Before first HTTP POST to observing all four completed, including scheduler queue and polling; app boot excluded; zero indexed papers at start; no model prewarm",
+  "rows": {
+    "paper_versions": 20,
+    "paper_paragraphs": 2371,
+    "passages": 2498
+  },
+  "jobsByStatus": "COMPLETED|4",
+  "stagesMs": {
+    "ingest.submit": {
+      "calls": 4,
+      "total": 6,
+      "median": 0.0,
+      "max": 6
+    },
+    "chunk": {
+      "calls": 20,
+      "total": 1289,
+      "median": 41.5,
+      "max": 197
+    },
+    "index": {
+      "calls": 20,
+      "total": 137871,
+      "median": 3118.5,
+      "max": 44286
+    },
+    "retrieve": {
+      "calls": 12,
+      "total": 1097,
+      "median": 17.5,
+      "max": 731
+    }
+  },
+  "searchQueries": [
+    {
+      "방식": "VECTOR",
+      "질문 수": "1",
+      "요청 수": "5",
+      "Recall@5": "1.0",
+      "MRR@5": "1.0",
+      "Context Precision@5": "1.0",
+      "검색 p95 (ms)": "27.29"
+    },
+    {
+      "방식": "HYBRID",
+      "질문 수": "1",
+      "요청 수": "5",
+      "Recall@5": "1.0",
+      "MRR@5": "1.0",
+      "Context Precision@5": "1.0",
+      "검색 p95 (ms)": "155.41"
+    }
+  ]
+}

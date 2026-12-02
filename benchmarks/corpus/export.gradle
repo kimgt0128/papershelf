@@ -1,0 +1,41 @@
+// Keep the DB-free benchmark driver outside the service jar.
+def corpusExport = sourceSets.create('corpusExport') {
+    java.srcDir 'benchmarks/corpus/java'
+    compileClasspath = sourceSets.main.output + configurations.compileClasspath
+    runtimeClasspath = output + sourceSets.main.output + configurations.runtimeClasspath
+}
+
+tasks.register('exportVectors', JavaExec) {
+    group = 'verification'
+    description = 'Export real MiniLM vectors: --args="corpus/<shard> <new-output.tsv> [model-dir]"'
+    dependsOn corpusExport.classesTaskName
+    classpath = corpusExport.runtimeClasspath
+    mainClass = 'io.github.kimgt0128.papershelf.index.CorpusVectorExport'
+}
+
+def hnswBenchmark = sourceSets.create('hnswBenchmark') {
+    java.srcDir 'benchmarks/hnsw/java'
+}
+
+dependencies {
+    hnswBenchmarkImplementation 'com.github.jelmerk:hnswlib-core:1.2.1'
+}
+
+tasks.register('benchmarkHnsw', JavaExec) {
+    group = 'verification'
+    description = 'Measure real HNSW insertion and held-out query recall: --args="<vectors.tsv> [repeats] [workers-csv] [updates]"'
+    dependsOn hnswBenchmark.classesTaskName
+    classpath = hnswBenchmark.runtimeClasspath
+    mainClass = 'HnswBenchmark'
+    if (project.hasProperty('hnswJfr')) systemProperty 'hnsw.jfr', project.property('hnswJfr')
+    if (project.hasProperty('hnswLoadBase')) systemProperty 'hnsw.base.read', project.property('hnswLoadBase')
+    if (project.hasProperty('hnswSaveBase')) systemProperty 'hnsw.base.write', project.property('hnswSaveBase')
+}
+
+tasks.register('countChunks', JavaExec) {
+    group = 'verification'
+    description = 'Count chunks with production parser and tokenizer: --args="<shard-dir> <new-output.csv> [model-dir]"'
+    dependsOn corpusExport.classesTaskName
+    classpath = corpusExport.runtimeClasspath
+    mainClass = 'io.github.kimgt0128.papershelf.index.CorpusChunkCounts'
+}

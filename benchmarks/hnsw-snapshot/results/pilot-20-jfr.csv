@@ -1,0 +1,5 @@
+fork_order,variant,workers,node_enter_events,wait_ms,searchBaseLayer_events
+1,upstream,4,67,9.138,51
+2,snapshot,4,21,5.159,15
+3,snapshot,4,23,5.914,18
+4,upstream,4,65,4.144,53

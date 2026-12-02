@@ -1,49 +1,103 @@
 package io.github.kimgt0128.papershelf.index;
 
 import io.github.kimgt0128.papershelf.logging.LogStage;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.transaction.annotation.Transactional;
 
 @Component
 public class PassageVectorWriter {
+    private static final Logger log = LoggerFactory.getLogger(PassageVectorWriter.class);
     private final SectionAwareChunker chunker;
     private final EmbeddingModel model;
     private final JdbcTemplate jdbc;
-    private final TransactionTemplate transaction;
+    private final int batchSize;
+    private final int windowSize;
 
     public PassageVectorWriter(SectionAwareChunker chunker, EmbeddingModel model, JdbcTemplate jdbc,
-            TransactionTemplate transaction) {
+            @Value("${papershelf.embedding-batch-size:16}") int batchSize,
+            @Value("${papershelf.embedding-window-batches:4}") int windowBatches) {
+        if (batchSize < 1 || windowBatches < 1)
+            throw new IllegalArgumentException("embedding-batch-size and embedding-window-batches must be positive");
         this.chunker = chunker;
         this.model = model;
         this.jdbc = jdbc;
-        this.transaction = transaction;
+        this.batchSize = batchSize;
+        this.windowSize = Math.multiplyExact(batchSize, windowBatches);
     }
 
     @LogStage("index")
+    @Transactional
     public void index(String paper, int version, List<PaperParagraph> paragraphs) {
+        // The same version can appear in different shards. Recheck after obtaining
+        // its lock so only the first worker encodes it. All batches commit together.
+        jdbc.queryForObject("SELECT version FROM paper_versions WHERE paper_id=? AND version=? FOR NO KEY UPDATE",
+                Integer.class, paper, version);
         if (Boolean.TRUE.equals(jdbc.queryForObject(
                 "SELECT EXISTS(SELECT 1 FROM passages WHERE paper_id=? AND version=?)",
                 Boolean.class, paper, version))) return;
         var chunks = chunker.split(paragraphs);
         if (chunks.isEmpty()) throw new IllegalArgumentException("No passages to index");
-        var rows = new java.util.ArrayList<Object[]>(chunks.size());
-        for (int start = 0; start < chunks.size(); start += 16) {
-            var batch = chunks.subList(start, Math.min(start + 16, chunks.size()));
-            var vectors = model.embed(batch.stream().map(SectionAwareChunker.Chunk::text).toList());
-            if (vectors.size() != batch.size()) throw new IllegalStateException("Embedding count mismatch");
-            for (int i = 0; i < batch.size(); i++) {
-                var chunk = batch.get(i);
-                rows.add(new Object[]{paper, version, chunk.paragraphId(), chunk.startOffset(),
-                        chunk.text(), Arrays.toString(vectors.get(i))});
-            }
+        long embeddingNanos = 0;
+        long writeNanos = 0;
+        for (int start = 0; start < chunks.size();) {
+            int end = start + Math.min(windowSize, chunks.size() - start);
+            var window = chunks.subList(start, end);
+            long started = System.nanoTime();
+            var vectors = embedWindow(window);
+            embeddingNanos += System.nanoTime() - started;
+            writeNanos += writeWindow(paper, version, window, vectors);
+            start = end;
         }
-        transaction.executeWithoutResult(status -> jdbc.batchUpdate("""
-                INSERT INTO passages (paper_id, version, paragraph_id, start_offset, text, embedding)
-                VALUES (?, ?, ?, ?, ?, ?::vector) ON CONFLICT DO NOTHING
-                """, rows));
+        log.atInfo().addKeyValue("paper_id", paper).addKeyValue("version", version)
+                .addKeyValue("batch_size", batchSize).addKeyValue("window_batches", windowSize / batchSize)
+                .addKeyValue("chunks", chunks.size()).addKeyValue("embedding_ms", embeddingNanos / 1_000_000.0)
+                .addKeyValue("jdbc_batch_ms", writeNanos / 1_000_000.0).log("paper.index.batches");
+    }
+
+    private float[][] embedWindow(List<SectionAwareChunker.Chunk> window) {
+        var order = new ArrayList<Integer>(window.size());
+        for (int i = 0; i < window.size(); i++) order.add(i);
+        // Character length approximates token length without running the tokenizer a second time.
+        if (window.size() > batchSize) order.sort(Comparator.comparingInt(i -> window.get(i).text().length()));
+        float[][] vectors = new float[window.size()][];
+        for (int start = 0; start < order.size();) {
+            int end = start + Math.min(batchSize, order.size() - start);
+            var group = order.subList(start, end);
+            var encoded = model.embed(group.stream().map(i -> window.get(i).text()).toList());
+            if (encoded.size() != group.size()) throw new IllegalStateException("Embedding count mismatch");
+            for (int i = 0; i < group.size(); i++) vectors[group.get(i)] = encoded.get(i);
+            start = end;
+        }
+        return vectors;
+    }
+
+    private long writeWindow(String paper, int version, List<SectionAwareChunker.Chunk> chunks, float[][] vectors) {
+        long writeNanos = 0;
+        for (int start = 0; start < chunks.size();) {
+            int end = start + Math.min(batchSize, chunks.size() - start);
+            var rows = new ArrayList<Object[]>(end - start);
+            for (int i = start; i < end; i++) {
+                var chunk = chunks.get(i);
+                rows.add(new Object[]{paper, version, chunk.paragraphId(), chunk.startOffset(),
+                        chunk.text(), Arrays.toString(vectors[i])});
+            }
+            long started = System.nanoTime();
+            jdbc.batchUpdate("""
+                    INSERT INTO passages (paper_id, version, paragraph_id, start_offset, text, embedding)
+                    VALUES (?, ?, ?, ?, ?, ?::vector)
+                    """, rows);
+            writeNanos += System.nanoTime() - started;
+            start = end;
+        }
+        return writeNanos;
     }
 }

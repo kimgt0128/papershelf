@@ -1,0 +1,5 @@
+shard,papers,parsed_paragraphs,profile,chunks,input_tokens,padded_window1_batch16,padded_window4_batch16
+pilot-20,20,2371,BISECT/256/0,2498,254193,503483,363969
+pilot-20,20,2371,WINDOW/256/0,2493,254181,540828,363508
+pilot-20,20,2371,WINDOW/256/64,2498,262328,541748,371251
+pilot-20,20,2371,WINDOW/128/32,3401,288977,430358,360408

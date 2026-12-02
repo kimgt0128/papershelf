@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "PaperHtmlParserTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "PaperParagraphStoreTest"
+    },
+    {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "PassageVectorWriterTest"
+    },
+    {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "SectionAwareChunkerTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "IngestionApiTest"
+    },
+    {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "IngestionWorkerTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "WorkerSchedulingTest"
+    },
+    {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "StageLoggingAspectTest"
+    },
+    {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "class": "PassageSearchTest"
+    }
+  ],
+  "totals": {
+    "tests": 20,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "java": "21.0.6",
+  "gradle": "9.8.2",
+  "backend": "PostgreSQL 18.6 (PGlite 0.5.12) + pgvector 0.8.7 via pgJDBC; Flyway session-level migration locks",
+  "engine": "real MiniLM all-MiniLM-L6-v2, local DJL cache",
+  "defaultEmbeddingWindowBatches": 4,
+  "sourceTreeVerification": "Compared src/main and src/test contents of the tested snapshot with the working tree after the suite finished.",
+  "passageVectorWriterSha256": "6f9ff1d07ff6d6930f4a126669069b9864a65a01d495314d27b737acd135b2ff"
+}

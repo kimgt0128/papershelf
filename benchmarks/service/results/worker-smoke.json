@@ -1,0 +1,215 @@
+{
+  "purpose": "Functional HTTP smoke for concurrent shard ingestion and global search.",
+  "environment": {
+    "database": "PostgreSQL 18.6 (PGlite 0.5.12, WASM), pgvector 0.8.7",
+    "databaseBackendSessions": 1,
+    "java": "21.0.6",
+    "embedding": "local MiniLM, 384 dimensions",
+    "chunkMaxTokens": 256,
+    "chunkOverlapTokens": 0,
+    "embeddingBatchSize": 16,
+    "embeddingWindowBatches": 1,
+    "workerCount": 4,
+    "poolMaximum": 6,
+    "jdbcQueryProtocol": "simple",
+    "pollMilliseconds": 1250
+  },
+  "requestStream": {
+    "queries": "evaluation/demo.json",
+    "sha256": "91590e7d6fae6b76c29918d5f361dfd047f41d4ac6e260990875554791126fa2",
+    "uniqueGoldQuestions": 1,
+    "mode": "VECTOR",
+    "indexRequested": "HNSW",
+    "scope": "global",
+    "requestsPerRun": 32,
+    "offeredQps": 4.0,
+    "clients": 4,
+    "deadlineSeconds": 30.0,
+    "warmupRequests": [
+      "EXACT",
+      "HNSW",
+      "HNSW"
+    ]
+  },
+  "initialCorpus": {
+    "paperVersions": [
+      "2508.13397v1",
+      "2509.03653v1",
+      "2509.04594v1"
+    ],
+    "passages": 147
+  },
+  "searchOnly": {
+    "requests": 32,
+    "successful": 32,
+    "errors": 0,
+    "timeouts": 0,
+    "successfulLatencyMs": {
+      "p50": 45.813,
+      "p95": 150.856,
+      "p99": 225.06
+    },
+    "dispatchDelayMs": {
+      "p50": 4.092,
+      "p95": 10.819,
+      "p99": 24.395
+    },
+    "evidenceRecallAt5": 1.0,
+    "exactFallbacks": 0,
+    "requestsOverlappingObservedProcessing": 0,
+    "searchSeconds": 7.773116292024497
+  },
+  "mixed": {
+    "requests": 32,
+    "successful": 32,
+    "errors": 0,
+    "timeouts": 0,
+    "successfulLatencyMs": {
+      "p50": 17813.866,
+      "p95": 21443.839,
+      "p99": 21698.149
+    },
+    "dispatchDelayMs": {
+      "p50": 16813.942,
+      "p95": 20448.237,
+      "p99": 20693.992
+    },
+    "evidenceRecallAt5": 1.0,
+    "exactFallbacks": 0,
+    "requestsOverlappingObservedProcessing": 4,
+    "searchSeconds": 22.413065874949098
+  },
+  "jobs": [
+    {
+      "shard": "four-1",
+      "status": "COMPLETED",
+      "submitS": 0.00018220796482637525,
+      "firstProcessingS": 0.28773954196367413,
+      "lastProcessingS": 22.188306832977105,
+      "endS": 22.457877082983032
+    },
+    {
+      "shard": "four-2",
+      "status": "COMPLETED",
+      "submitS": 0.04553095798473805,
+      "firstProcessingS": 0.2922129999496974,
+      "lastProcessingS": 0.2922129999496974,
+      "endS": 22.220776916947216
+    },
+    {
+      "shard": "four-3",
+      "status": "COMPLETED",
+      "submitS": 0.051522582944016904,
+      "firstProcessingS": 0.2964635419775732,
+      "lastProcessingS": 0.2964635419775732,
+      "endS": 22.244342541962396
+    },
+    {
+      "shard": "four-4",
+      "status": "COMPLETED",
+      "submitS": 0.05669137497898191,
+      "firstProcessingS": 0.3003935829619877,
+      "lastProcessingS": 0.3003935829619877,
+      "endS": 22.24969233298907
+    }
+  ],
+  "addedPapers": [
+    {
+      "paperVersion": "2509.02480v1",
+      "thread": "ingest-5",
+      "passages": 92
+    },
+    {
+      "paperVersion": "2509.06046v1",
+      "thread": "ingest-4",
+      "passages": 47
+    },
+    {
+      "paperVersion": "2509.08446v1",
+      "thread": "ingest-3",
+      "passages": 68
+    },
+    {
+      "paperVersion": "2509.18684v1",
+      "thread": "ingest-1",
+      "passages": 50
+    }
+  ],
+  "verifiedFinalState": {
+    "paperVersions": 7,
+    "passages": 404,
+    "distinctPassagePrimaryKeys": 404
+  },
+  "limits": [
+    "The PGlite socket server multiplexes a single backend. In a separate probe a reader of a table waited 0.82 s while a writer held a deliberately uncommitted insert for 0.8 s, then correctly observed zero rows after rollback.",
+    "This functional run overlapped an unrelated model export. Latencies include client dispatch backlog and are not estimates for concurrent native PostgreSQL. The one repeated gold question cannot estimate corpus-wide retrieval quality.",
+    "Observed PROCESSING overlap uses periodic job-status samples and can miss short jobs."
+  ],
+  "priorExtendedProtocolRun": {
+    "workerCount": 1,
+    "poolMaximum": 3,
+    "basePapers": 1,
+    "addedPaperVersions": [
+      "2509.03653v1",
+      "2509.04594v1"
+    ],
+    "searchOnly": {
+      "requests": 32,
+      "successful": 32,
+      "errors": 0,
+      "timeouts": 0,
+      "successfulLatencyMs": {
+        "p50": 26.165,
+        "p95": 36.037,
+        "p99": 40.877
+      },
+      "dispatchDelayMs": {
+        "p50": 5.022,
+        "p95": 5.07,
+        "p99": 5.11
+      },
+      "evidenceRecallAt5": 1.0,
+      "exactFallbacks": 0,
+      "requestsOverlappingObservedProcessing": 0,
+      "searchSeconds": 7.7755037500173785
+    },
+    "mixed": {
+      "requests": 32,
+      "successful": 31,
+      "errors": 1,
+      "timeouts": 0,
+      "successfulLatencyMs": {
+        "p50": 31.647,
+        "p95": 976.761,
+        "p99": 1235.844
+      },
+      "dispatchDelayMs": {
+        "p50": 4.313,
+        "p95": 7.787,
+        "p99": 226.933
+      },
+      "evidenceRecallAt5": 1.0,
+      "exactFallbacks": 0,
+      "requestsOverlappingObservedProcessing": 4,
+      "searchSeconds": 7.77665287500713
+    },
+    "jobs": [
+      {
+        "shard": "add-mpi",
+        "status": "COMPLETED",
+        "submitS": 0.0001337910071015358,
+        "firstProcessingS": 1.4719242909923196,
+        "lastProcessingS": 1.4719242909923196,
+        "endS": 2.394453999993857,
+        "pollErrors": 1
+      },
+      {
+        "shard": "add-hpc",
+        "status": "COMPLETED",
+        "submitS": 0.02558820799458772,
+        "endS": 2.186631500022486
+      }
+    ],
+    "observedFailure": "One search HTTP 500 and one retried polling HTTP 500 coincided with PostgreSQL wire-protocol parameter count errors (SQLSTATE 08P01) on the PGlite multiplexer. The four-worker repeat used simple-query protocol."
+  }
+}

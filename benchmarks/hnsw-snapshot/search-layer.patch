@@ -1,0 +1,91 @@
+--- HnswIndex.java
++++ HnswIndex.java
+@@ -583,6 +583,9 @@
+ 
+             visitedBitSet.add(entryPointNode.id);
+ 
++            // PaperShelf benchmark change: copy one adjacency list at a time under its owning monitor.
++            // Each search owns its scratch array, bounded by the maximum degree of this layer.
++            int[] neighborIds = new int[layer == 0 ? maxM0 : maxM];
+             while (!candidateSet.isEmpty()) {
+ 
+                 NodeIdAndDistance<TDistance> currentPair = candidateSet.poll();
+@@ -593,45 +596,44 @@
+ 
+                 Node<TItem> node = nodes.get(currentPair.nodeId);
+ 
++                int neighborCount;
+                 synchronized (node) {
+-
+                     MutableIntList candidates = node.connections[layer];
+-
+-                    for (int i = 0; i < candidates.size(); i++) {
+-
+-                        int candidateId = candidates.get(i);
+-
+-                        if (!visitedBitSet.contains(candidateId)) {
+-
+-                            visitedBitSet.add(candidateId);
+-
+-                            Node<TItem> candidateNode = nodes.get(candidateId);
+-
+-                            TDistance candidateDistance = distanceFunction.distance(destination,
+-                                    candidateNode.item.vector());
+-
+-                            if (topCandidates.size() < k || gt(lowerBound, candidateDistance)) {
+-
+-                                NodeIdAndDistance<TDistance> candidatePair =
+-                                        new NodeIdAndDistance<>(candidateId, candidateDistance, maxValueDistanceComparator);
+-
+-                                candidateSet.add(candidatePair);
+-
+-                                if (!candidateNode.deleted) {
+-                                    topCandidates.add(candidatePair);
+-                                }
+-
+-                                if (topCandidates.size() > k) {
+-                                    topCandidates.poll();
+-                                }
+-
+-                                if (!topCandidates.isEmpty()) {
+-                                    lowerBound = topCandidates.peek().distance;
+-                                }
++                    neighborCount = candidates.size();
++                    for (int i = 0; i < neighborCount; i++) neighborIds[i] = candidates.get(i);
++                }
++
++                for (int i = 0; i < neighborCount; i++) {
++                    int candidateId = neighborIds[i];
++                    if (!visitedBitSet.contains(candidateId)) {
++
++                        visitedBitSet.add(candidateId);
++
++                        Node<TItem> candidateNode = nodes.get(candidateId);
++
++                        TDistance candidateDistance = distanceFunction.distance(destination,
++                                candidateNode.item.vector());
++
++                        if (topCandidates.size() < k || gt(lowerBound, candidateDistance)) {
++
++                            NodeIdAndDistance<TDistance> candidatePair =
++                                    new NodeIdAndDistance<>(candidateId, candidateDistance, maxValueDistanceComparator);
++
++                            candidateSet.add(candidatePair);
++
++                            if (!candidateNode.deleted) {
++                                topCandidates.add(candidatePair);
++                            }
++
++                            if (topCandidates.size() > k) {
++                                topCandidates.poll();
++                            }
++
++                            if (!topCandidates.isEmpty()) {
++                                lowerBound = topCandidates.peek().distance;
+                             }
+                         }
+                     }
+-
+                 }
+             }
+ 

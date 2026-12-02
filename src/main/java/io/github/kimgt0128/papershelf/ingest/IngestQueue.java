@@ -1,5 +1,6 @@
 package io.github.kimgt0128.papershelf.ingest;
 
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -28,6 +29,15 @@ public class IngestQueue {
     public boolean renew(Claim c) {
         return jdbc.sql("UPDATE ingest_jobs SET lease_until=now()+interval '5 minutes' WHERE job_id=? AND token=?")
                 .params(c.jobId(), c.token()).update() == 1;
+    }
+
+    public int renewActive(Collection<Claim> active) {
+        var leases = active.stream().map(claim -> new Object[]{claim.jobId(), claim.token()}).toList();
+        if (leases.isEmpty()) return 0;
+        return jdbc.sql("""
+                UPDATE ingest_jobs SET lease_until=now()+interval '5 minutes'
+                WHERE (job_id, token) IN (:leases)
+                """).param("leases", leases).update();
     }
 
     public void finish(Claim c, String failedStage) {

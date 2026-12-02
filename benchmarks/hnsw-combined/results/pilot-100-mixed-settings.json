@@ -1,0 +1,62 @@
+{
+  "java": "openjdk version \"21.0.6\" 2025-01-21 LTS",
+  "vectors_sha256": "1a5b3c0942f88be479c7e475e30dedd354221dd6500985f7f2715e2a61aedd7e",
+  "base_sha256": "6c4b5823fd861638970f236ac8277c4978d647844d8f0b0f23971e18f5d65cda",
+  "order": "shuffled",
+  "updates": 100,
+  "workers": 4,
+  "group_size": 64,
+  "warmups_per_fork": 4,
+  "measured_per_fork": 5,
+  "timing": "entire synchronous addAll; snapshot load, held-out recall, and graph inspection excluded",
+  "fork_orders": [
+    [
+      "upstream",
+      "snapshot",
+      "combined",
+      "grouped"
+    ],
+    [
+      "snapshot",
+      "grouped",
+      "upstream",
+      "combined"
+    ],
+    [
+      "grouped",
+      "combined",
+      "snapshot",
+      "upstream"
+    ],
+    [
+      "combined",
+      "upstream",
+      "grouped",
+      "snapshot"
+    ],
+    [
+      "upstream",
+      "snapshot",
+      "combined",
+      "grouped"
+    ],
+    [
+      "snapshot",
+      "grouped",
+      "upstream",
+      "combined"
+    ],
+    [
+      "grouped",
+      "combined",
+      "snapshot",
+      "upstream"
+    ],
+    [
+      "combined",
+      "upstream",
+      "grouped",
+      "snapshot"
+    ]
+  ]
+}

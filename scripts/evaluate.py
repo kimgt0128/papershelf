@@ -9,24 +9,26 @@ from statistics import mean
 from urllib.request import Request, urlopen
 
 
-def search(base, item, mode):
-    body = {k: item[k] for k in ("question", "paperId", "version")}
-    request = Request(base.rstrip("/") + "/search", json.dumps(dict(body, mode=mode)).encode(),
+def search(base, item, mode, index, global_scope):
+    fields = ("question",) if global_scope else ("question", "paperId", "version")
+    body = {k: item[k] for k in fields}
+    request = Request(base.rstrip("/") + "/search", json.dumps(dict(body, mode=mode, index=index)).encode(),
                       {"Content-Type": "application/json"})
     with urlopen(request, timeout=90) as response:
         return json.load(response)
 
 
-def matches(hit, group):
-    return any(hit["paragraphId"] == ref["paragraphId"] and ref["quote"] in hit["text"]
+def matches(hit, group, item):
+    return any(hit["paperId"] == item["paperId"] and hit["version"] == item["version"]
+               and hit["paragraphId"] == ref["paragraphId"] and ref["quote"] in hit["text"]
                for ref in group)
 
 
-def score(hits, groups):
-    first = [next((rank for rank, hit in enumerate(hits, 1) if matches(hit, group)), 0)
-             for group in groups]
+def score(hits, item):
+    first = [next((rank for rank, hit in enumerate(hits, 1) if matches(hit, group, item)), 0)
+             for group in item["evidence"]]
     top = sorted(set(rank for rank in first if 0 < rank <= 5))
-    return (sum(0 < rank <= 5 for rank in first) / len(groups),
+    return (sum(0 < rank <= 5 for rank in first) / len(first),
             1 / top[0] if top else 0,
             mean(i / rank for i, rank in enumerate(top, 1)) if top else 0,
             first)
@@ -41,24 +43,26 @@ def evaluate(args):
     with (args.out / "queries.jsonl").open("w") as log:
         for item in questions:
             for mode in ("VECTOR", "HYBRID"):
-                search(args.base, item, mode)
+                search(args.base, item, mode, args.index, args.global_search)
             for run in range(args.repeat):
                 modes = ("VECTOR", "HYBRID") if run % 2 == 0 else ("HYBRID", "VECTOR")
                 for mode in modes:
-                    result = search(args.base, item, mode)
-                    recall, mrr, precision, ranks = score(result["candidates"], item["evidence"])
-                    rows.append((mode, recall, mrr, precision, result["elapsedMs"]))
-                    log.write(json.dumps(dict(question=item, mode=mode, run=run + 1,
+                    result = search(args.base, item, mode, args.index, args.global_search)
+                    recall, mrr, precision, ranks = score(result["candidates"], item)
+                    rows.append((mode, recall, mrr, precision, result["elapsedMs"], result.get("exactFallback", False)))
+                    log.write(json.dumps(dict(question=item, mode=mode, index=args.index,
+                                              scope="global" if args.global_search else "pinned", run=run + 1,
                                               evidenceRanks=ranks, result=result)) + "\n")
                     log.flush()
-    header = ["방식", "질문 수", "요청 수", "Recall@5", "MRR@5", "Context Precision@5", "검색 p95 (ms)"]
+    header = ["방식", "인덱스", "범위", "질문 수", "요청 수", "Recall@5", "MRR@5", "Context Precision@5",
+              "검색 p95 (ms)", "정확 검색 보완 횟수"]
     summary = []
     for mode in ("VECTOR", "HYBRID"):
         values = [row for row in rows if row[0] == mode]
         latencies = sorted(row[4] for row in values)
-        summary.append([mode, len(questions), len(values),
+        summary.append([mode, args.index, "global" if args.global_search else "pinned", len(questions), len(values),
                         *(round(mean(row[i] for row in values), 3) for i in (1, 2, 3)),
-                        round(latencies[math.ceil(0.95 * len(latencies)) - 1], 2)])
+                        round(latencies[math.ceil(0.95 * len(latencies)) - 1], 2), sum(row[5] for row in values)])
     with (args.out / "summary.csv").open("w", newline="") as csvfile:
         csv.writer(csvfile).writerows([header, *summary])
     table = "".join("<tr>" + "".join(f"<td>{html.escape(str(v))}</td>" for v in row) + "</tr>"
@@ -75,4 +79,6 @@ if __name__ == "__main__":
     parser.add_argument("--gold", type=Path, default=Path("evaluation/demo.json"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--repeat", type=int, default=5)
+    parser.add_argument("--index", choices=("EXACT", "HNSW"), default="EXACT")
+    parser.add_argument("--global-search", action="store_true", help="Search all indexed papers for each question")
     evaluate(parser.parse_args())

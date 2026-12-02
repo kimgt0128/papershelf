@@ -1,0 +1,145 @@
+{
+  "archive": "runs/service-pilot/pilot-100-index.sql.gz",
+  "bytes": 23732311,
+  "sha256": "4ecbddaae0c086c618453af91fc7d81c6fae1e7c24905d078732d449dbb6990d",
+  "verification": "Independent empty PostgreSQL 18.6 instances (PGlite 0.5.12, pgvector 0.8.7), exact cosine top-5 excludes each query itself. Tables checked with SHA256 over ordered PostgreSQL SHA-256 hashes of row_to_json(row)::text in UTF-8 and LF separators, including generated keywords.",
+  "paper_versions": {
+    "rows": 100,
+    "orderedRowDigest": "faa3026aa779b237abd4e71d3c7f1e425724068c0c6e6da33d8469bdef9c443e"
+  },
+  "paper_paragraphs": {
+    "rows": 10122,
+    "orderedRowDigest": "2623c40c0e9a1741cb2f6a65deb07eff869d5dcdd6db5e59444d53c4804259f2"
+  },
+  "passages": {
+    "rows": 10634,
+    "orderedRowDigest": "c2922eca4387b51112a1e7146bb3a3711b154364761570e29fbd87262b3c77fb"
+  },
+  "profile": "384/BISECT/256/0/e3dde332c13808c718680e7bf74a574e7e5d06f55bd6e1527e51509dcb8206f3/da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+  "neighbors": [
+    {
+      "query": [
+        "2508.13397",
+        1,
+        1,
+        0
+      ],
+      "top5": [
+        [
+          "2508.13397",
+          1,
+          11,
+          0
+        ],
+        [
+          "2508.13397",
+          1,
+          57,
+          0
+        ],
+        [
+          "2508.13397",
+          1,
+          43,
+          0
+        ],
+        [
+          "2508.13397",
+          1,
+          21,
+          0
+        ],
+        [
+          "2508.13397",
+          1,
+          26,
+          0
+        ]
+      ]
+    },
+    {
+      "query": [
+        "2509.09420",
+        1,
+        33,
+        0
+      ],
+      "top5": [
+        [
+          "2509.09420",
+          1,
+          32,
+          0
+        ],
+        [
+          "2509.09420",
+          1,
+          54,
+          0
+        ],
+        [
+          "2509.09420",
+          1,
+          74,
+          0
+        ],
+        [
+          "2509.02811",
+          1,
+          25,
+          0
+        ],
+        [
+          "2509.15450",
+          1,
+          71,
+          0
+        ]
+      ]
+    },
+    {
+      "query": [
+        "2509.25090",
+        1,
+        89,
+        0
+      ],
+      "top5": [
+        [
+          "2509.05258",
+          2,
+          20,
+          0
+        ],
+        [
+          "2508.13397",
+          1,
+          61,
+          0
+        ],
+        [
+          "2508.13397",
+          1,
+          60,
+          0
+        ],
+        [
+          "2509.08207",
+          2,
+          4,
+          0
+        ],
+        [
+          "2509.19027",
+          1,
+          147,
+          0
+        ]
+      ]
+    }
+  ],
+  "restoreGuardsVerified": [
+    "nonempty destination rejected; previous rows retained",
+    "different model/chunk profile rejected; zero rows inserted"
+  ]
+}

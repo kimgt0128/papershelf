@@ -24,7 +24,7 @@ public class PassageVectorWriter {
 
     public PassageVectorWriter(SectionAwareChunker chunker, EmbeddingModel model, JdbcTemplate jdbc,
             @Value("${papershelf.embedding-batch-size:16}") int batchSize,
-            @Value("${papershelf.embedding-window-batches:4}") int windowBatches) {
+            @Value("${papershelf.embedding-window-batches:8}") int windowBatches) {
         if (batchSize < 1 || windowBatches < 1)
             throw new IllegalArgumentException("embedding-batch-size and embedding-window-batches must be positive");
         this.chunker = chunker;

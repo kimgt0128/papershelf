@@ -52,7 +52,7 @@ python3 scripts/bench_ingest.py --corpus-root corpus --shard pilot-20 --out runs
 | `papershelf.worker-count` | 1 | 동시에 처리할 수 있는 논문 수. 검색과 티켓 임대 갱신에 사용할 DB 연결도 남겨 둔다. |
 | `papershelf.poll-ms` | 1000 | 워커가 다음 티켓을 조회하기까지의 기본 대기(ms). 선점 경합이 이어지면 최대 8배까지 늘어난다. |
 | `papershelf.embedding-batch-size` | 16 | 모델에 한 번에 전달하는 청크 수와 JDBC 쓰기 배치 크기 |
-| `papershelf.embedding-window-batches` | 4 | 최대 4개 배치 안에서 비슷한 길이의 청크끼리 임베딩해 패딩을 줄이고, DB에는 원래 순서대로 쓴다. 1로 설정하면 기존의 문서 순서 배치를 사용한다. |
+| `papershelf.embedding-window-batches` | 8 | 배치 크기 16일 때 논문 안에서 최대 128개 청크를 글자 수로 정렬한 뒤 16개씩 임베딩한다. DB에는 원래 순서대로 쓴다. 4로 설정하면 64개씩 정렬하고, 1로 설정하면 문서 순서대로 임베딩한다. |
 | `papershelf.chunk.max-tokens` | 256 | 청크 하나의 특수 토큰 포함 최대 길이. 지원 범위는 16~256이다. |
 | `papershelf.chunk.overlap-tokens` | 0 | 한 문단 내부에서 인접한 토큰 창에 겹쳐 넣을 토큰 수 |
 | `papershelf.chunk.strategy` | AUTO | 기존 문단 이분할은 BISECT, 토큰 단위 고정 창은 WINDOW다. 겹침 효과를 비교할 때 두 실험 모두 WINDOW로 고정한다. |

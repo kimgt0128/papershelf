@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 from pathlib import Path
+import re
 import secrets
 import subprocess
 import time
@@ -75,6 +76,24 @@ def concurrent_edits(cid):
     return sorted(sessions)
 
 
+def diagnostic_scope(cid):
+    def records():
+        logs = subprocess.check_output(["docker", "logs", cid], text=True, stderr=subprocess.STDOUT)
+        return re.findall(r"PGV_PAGE_PROFILE loads=(\d+) distance_calls=(\d+) acquire_ns=(\d+) held_ns=(\d+)", logs)
+
+    psql(cid, VECTOR + """CREATE TABLE probe (value vector(384));
+      CREATE INDEX probe_hnsw ON probe USING hnsw(value vector_cosine_ops);
+      INSERT INTO probe SELECT v(i) FROM generate_series(1,96) i;""")
+    inserted = records()
+    assert len(inserted) == 1
+    loads, calls, acquire, held = map(int, inserted[0])
+    assert loads == calls and min(calls, acquire, held) > 0
+    psql(cid, """SET enable_seqscan=off; SELECT value FROM probe ORDER BY value <=> v(1) LIMIT 5;
+      DELETE FROM probe WHERE value=v(1) OR value=v(2); VACUUM probe;""")
+    assert records() == inserted
+    return dict(insertCandidateLoads=loads, newRecordsFromSelectDeleteVacuum=0)
+
+
 def verify(variant):
     tag = IMAGE+variant
     cid = docker("run", "-d", "--rm", "--network", "none", "--tmpfs", "/var/lib/postgresql/data",
@@ -90,6 +109,8 @@ def verify(variant):
             raise TimeoutError("PostgreSQL startup")
         version = psql(cid,"CREATE EXTENSION vector; SELECT extversion FROM pg_extension WHERE extname='vector';")
         assert version == "0.8.7"
+        if variant.endswith("-diag"):
+            return diagnostic_scope(cid)
         psql(cid,VECTOR)
         before,after=hashlib.sha256(),hashlib.sha256()
         matches={}
@@ -125,5 +146,6 @@ if __name__ == "__main__":
     results={v:verify(v) for v in ("upstream","snapshot")}
     for key in ("initialResultSha256","postVacuumResultSha256"):
         assert results["upstream"][key]==results["snapshot"][key],key
+    results["diagnosticScope"]={v:verify(v+"-diag") for v in ("upstream","snapshot")}
     args.output.write_text(json.dumps(results,indent=2)+"\n")
     print(json.dumps(results,indent=2))

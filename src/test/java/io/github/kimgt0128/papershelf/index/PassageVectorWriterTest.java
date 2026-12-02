@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.jdbc.core.JdbcTemplate;
 
@@ -20,12 +20,13 @@ class PassageVectorWriterTest {
         var model = mock(EmbeddingModel.class);
         var jdbc = mock(JdbcTemplate.class);
         var paragraphs = List.of(new PaperParagraph(1, "", "a b c", "urn:test:1"));
-        when(chunker.split(paragraphs)).thenReturn(List.of(new SectionAwareChunker.Chunk(1, 0, "a"),
-                new SectionAwareChunker.Chunk(1, 2, "b"), new SectionAwareChunker.Chunk(1, 4, "c")));
+        when(chunker.split(paragraphs)).thenReturn(List.of(new SectionAwareChunker.Chunk(1, 0, "a", 3),
+                new SectionAwareChunker.Chunk(1, 2, "b", 3), new SectionAwareChunker.Chunk(1, 4, "c", 3)));
         when(model.embed(List.of("a", "b"))).thenReturn(List.of(new float[]{1}, new float[]{2}));
         when(model.embed(List.of("c"))).thenReturn(List.of(new float[]{3}));
 
-        new PassageVectorWriter(chunker, model, jdbc, 2, 1).index("paper", 1, paragraphs);
+        new PassageVectorWriter(chunker, model, jdbc, 2, 1, PassageVectorWriter.SortBy.CHARACTERS)
+                .index("paper", 1, paragraphs);
 
         var sequence = inOrder(model, jdbc);
         sequence.verify(model).embed(List.of("a", "b"));
@@ -35,14 +36,23 @@ class PassageVectorWriterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {2, 4})
-    void groupsWithinEachWindowAndWritesTheRightVectorInSourceOrder(int windowBatches) {
+    @CsvSource({
+            "2,CHARACTERS,?! is,word training,... I",
+            "4,CHARACTERS,I ?!,is ...,word training",
+            "2,TOKENS,training word,is ?!,... I",
+            "4,TOKENS,training word,is I,?! ..."
+    })
+    void groupsWithinEachWindowAndWritesTheRightVectorInSourceOrder(int windowBatches,
+            PassageVectorWriter.SortBy sortBy, String first, String second, String third) {
         var chunker = mock(SectionAwareChunker.class);
         var model = mock(EmbeddingModel.class);
         var jdbc = mock(JdbcTemplate.class);
-        var texts = List.of("aaaaa", "b", "cccc", "dd", "fff", "ee");
+        var texts = List.of("training", "?!", "word", "is", "...", "I");
+        var tokens = List.of(3, 4, 3, 3, 5, 3);
         var chunks = new ArrayList<SectionAwareChunker.Chunk>();
-        for (int i = 0; i < texts.size(); i++) chunks.add(new SectionAwareChunker.Chunk(i + 1, i, texts.get(i)));
+        for (int i = 0; i < texts.size(); i++) {
+            chunks.add(new SectionAwareChunker.Chunk(i + 1, i, texts.get(i), tokens.get(i)));
+        }
         when(chunker.split(List.of())).thenReturn(chunks);
         var batches = new ArrayList<List<String>>();
         when(model.embed(anyList())).thenAnswer(call -> {
@@ -58,12 +68,10 @@ class PassageVectorWriterTest {
             return new int[rows.size()];
         });
 
-        new PassageVectorWriter(chunker, model, jdbc, 2, windowBatches).index("paper", 1, List.of());
+        new PassageVectorWriter(chunker, model, jdbc, 2, windowBatches, sortBy).index("paper", 1, List.of());
 
-        var expected = windowBatches == 2
-                ? List.of(List.of("b", "dd"), List.of("cccc", "aaaaa"), List.of("fff", "ee"))
-                : List.of(List.of("b", "dd"), List.of("ee", "fff"), List.of("cccc", "aaaaa"));
-        assertThat(batches).isEqualTo(expected);
+        assertThat(batches).containsExactly(List.of(first.split(" ")), List.of(second.split(" ")),
+                List.of(third.split(" ")));
         assertThat(inserted).hasSize(texts.size());
         for (int i = 0; i < texts.size(); i++) {
             String text = texts.get(i);

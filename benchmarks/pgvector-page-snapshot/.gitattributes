@@ -1,0 +1,2 @@
+# A unified diff prefixes unchanged (including empty) lines with one space.
+snapshot.patch whitespace=-blank-at-eol,-space-before-tab

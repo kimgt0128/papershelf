@@ -47,6 +47,8 @@ python3 scripts/fetch_corpus.py corpus/pilot-20
 python3 scripts/bench_ingest.py --corpus-root corpus --shard pilot-20 --out runs/ingest-four.json
 ```
 
+같은 컴퓨터에서 실행한 서비스의 JVM 메모리와 GC도 측정하려면 적재 명령에 `--jvm-pid <서버_PID>`를 추가한다. [메모리 측정 방법과 지표 단위](docs/jvm-metrics.md)
+
 | 서버 설정 | 기본값 | 영향 |
 | --- | --- | --- |
 | `papershelf.worker-count` | 1 | 동시에 처리할 수 있는 논문 수. 검색과 티켓 임대 갱신에 사용할 DB 연결도 남겨 둔다. |

@@ -1,0 +1,17 @@
+{
+  "manifestVersions": 100,
+  "elapsedSeconds": 90.72836883400001,
+  "jobs": [
+    {
+      "shard": "ticket-100",
+      "runId": "1ead1a99-47ce-4a59-9655-952029dd1f94",
+      "submitS": 2.3834000000000355e-05,
+      "jobId": "25fd0767-a175-427c-8dc1-f32e130a027b",
+      "status": "COMPLETED",
+      "firstProcessingS": 0.337180417,
+      "lastProcessingS": 90.52096225000001,
+      "endS": 90.728347584
+    }
+  ],
+  "completed": true
+}

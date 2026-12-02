@@ -21,19 +21,31 @@ public class CorpusManifest {
 
     public record PaperRef(String id, int version, Path html, URI source) {}
 
-    public List<PaperRef> papers(String shard) throws IOException {
+    private Path directory(String shard) {
         if (!shard.matches("[A-Za-z0-9][A-Za-z0-9_-]{0,127}")) {
             throw new IllegalArgumentException("Invalid shard identifier");
         }
-        Path directory = root.resolve(shard);
-        var papers = Files.readAllLines(directory.resolve("manifest.txt")).stream()
-                .map(String::strip).filter(line -> !line.isEmpty()).distinct().map(key -> {
-                    var match = PAPER.matcher(key);
-                    if (!match.matches()) throw new IllegalArgumentException("Expected a versioned arXiv ID");
-                    return new PaperRef(match.group(1), Integer.parseInt(match.group(2)), directory.resolve(key + ".html"),
-                            URI.create("https://arxiv.org/html/" + key));
-                }).toList();
-        if (papers.isEmpty()) throw new IllegalArgumentException("Empty manifest");
-        return papers;
+        return root.resolve(shard);
+    }
+
+    public List<String> paperKeys(String shard) throws IOException {
+        var keys = Files.readAllLines(directory(shard).resolve("manifest.txt")).stream()
+                .map(String::strip).filter(line -> !line.isEmpty()).distinct().toList();
+        if (keys.isEmpty()) throw new IllegalArgumentException("Empty manifest");
+        if (!keys.stream().allMatch(PAPER.asMatchPredicate())) {
+            throw new IllegalArgumentException("Expected a versioned arXiv ID");
+        }
+        return keys;
+    }
+
+    public PaperRef paper(String shard, String key) {
+        var match = PAPER.matcher(key);
+        if (!match.matches()) throw new IllegalArgumentException("Expected a versioned arXiv ID");
+        return new PaperRef(match.group(1), Integer.parseInt(match.group(2)), directory(shard).resolve(key + ".html"),
+                URI.create("https://arxiv.org/html/" + key));
+    }
+
+    public List<PaperRef> papers(String shard) throws IOException {
+        return paperKeys(shard).stream().map(key -> paper(shard, key)).toList();
     }
 }

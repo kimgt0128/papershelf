@@ -7,6 +7,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -75,6 +78,7 @@ class IngestionWorkerTest {
         }
         enqueue("search-test");
         worker.runOnce();
+        worker.runOnce();
         for (String mode : java.util.List.of("VECTOR", "HYBRID")) {
             mvc.perform(post("/search").contentType("application/json").content("""
                     {"question":"MPI_Allreduce","paperId":"2401.12345","version":1,"mode":"%s"}
@@ -101,17 +105,75 @@ class IngestionWorkerTest {
     }
 
     @Test
-    void anExpiredClaimCannotOverwriteTheRecoveredJob() {
+    void anExpiredClaimCannotOverwriteTheRecoveredJob() throws Exception {
+        var shard = Files.createDirectories(corpus.resolve("recovery"));
+        Files.writeString(shard.resolve("manifest.txt"), "1234.56789v1");
         var job = enqueue("recovery");
+        jdbc.update("UPDATE ingest_jobs SET status='PROCESSING', token=?, lease_until='-infinity' WHERE job_id=?",
+                UUID.randomUUID(), job.jobId());
         var old = queue.claim().orElseThrow();
-        jdbc.update("UPDATE ingest_jobs SET lease_until='-infinity' WHERE job_id=?", job.jobId());
+        jdbc.update("UPDATE ingest_paper_tickets SET lease_until='-infinity' WHERE ticket_id=?", old.ticketId());
         var recovered = queue.claim().orElseThrow();
-        assertThat(queue.renew(old)).isFalse();
+        assertThat(recovered.ticketId()).isEqualTo(old.ticketId());
+        assertThat(recovered.token()).isNotEqualTo(old.token());
         assertThat(queue.renewActive(List.of(old))).isZero();
         assertThat(queue.renewActive(List.of(old, recovered))).isEqualTo(1);
         queue.finish(recovered, null);
         queue.finish(old, "read");
         assertThat(jobs.find(job.jobId()).orElseThrow().status()).isEqualTo("COMPLETED");
+    }
+
+    @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    void workersClaimSeparatePapersAndFinishOneParentEvenIfATicketFails() throws Exception {
+        var shard = Files.createDirectories(corpus.resolve("tickets"));
+        Files.writeString(shard.resolve("manifest.txt"), "1234.56789v1\n1234.56789v2\n1234.56789v2\n1234.56789v3");
+        var job = enqueue("tickets");
+        try {
+            var first = queue.claim().orElseThrow();
+            assertThat(first.paperKey()).isEqualTo("1234.56789v1");
+            assertThat(jobs.submit(new SubmitIngestRequest(job.runId(), "tickets")).jobId()).isEqualTo(job.jobId());
+            IngestQueue.Claim third;
+            try (var connection = jdbc.getDataSource().getConnection()) {
+                connection.setAutoCommit(false);
+                try (var lock = connection.prepareStatement(
+                        "SELECT ticket_id FROM ingest_paper_tickets WHERE job_id=? AND paper_key=? FOR UPDATE")) {
+                    lock.setObject(1, job.jobId());
+                    lock.setString(2, "1234.56789v2");
+                    lock.executeQuery().close();
+                    third = queue.claim().orElseThrow();
+                    assertThat(third.paperKey()).isEqualTo("1234.56789v3");
+                    assertThat(worker.runOnce()).isEqualTo(IngestionWorker.Poll.CONTENDED);
+                } finally {
+                    connection.rollback();
+                }
+            }
+            var second = queue.claim().orElseThrow();
+            assertThat(second.paperKey()).isEqualTo("1234.56789v2");
+            assertThat(worker.runOnce()).isEqualTo(IngestionWorker.Poll.IDLE);
+            queue.finish(first, "read");
+            queue.finish(first, null);
+            var partial = jobs.find(job.jobId()).orElseThrow();
+            assertThat(partial.status()).isEqualTo("PROCESSING");
+            assertThat(partial.failedStage()).isNull();
+            var start = new CountDownLatch(1);
+            try (var pool = Executors.newFixedThreadPool(2)) {
+                var finished = List.of(second, third).stream().map(ticket -> pool.submit(() -> {
+                    start.await();
+                    queue.finish(ticket, null);
+                    return ticket.ticketId();
+                })).toList();
+                start.countDown();
+                for (var result : finished) result.get(5, TimeUnit.SECONDS);
+            }
+            var failed = jobs.find(job.jobId()).orElseThrow();
+            assertThat(failed.status()).isEqualTo("FAILED");
+            assertThat(failed.failedStage()).isEqualTo("read");
+            assertThat(jdbc.queryForObject("SELECT remaining_tickets FROM ingest_jobs WHERE job_id=?",
+                    Integer.class, job.jobId())).isZero();
+        } finally {
+            jdbc.update("DELETE FROM ingest_jobs WHERE job_id=?", job.jobId());
+        }
     }
 
     @Test

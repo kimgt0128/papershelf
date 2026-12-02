@@ -21,7 +21,7 @@ public class IngestJobStore {
                 INSERT INTO ingest_jobs (job_id, run_id, shard_id)
                 VALUES (:jobId, :runId, :shardId)
                 ON CONFLICT (run_id, shard_id) DO UPDATE SET shard_id = EXCLUDED.shard_id
-                RETURNING job_id, run_id, shard_id, status, failed_stage
+                RETURNING job_id, run_id, shard_id, status, CASE WHEN status='FAILED' THEN failed_stage END AS failed_stage
                 """)
                 .param("jobId", UUID.randomUUID())
                 .param("runId", request.runId())
@@ -31,7 +31,10 @@ public class IngestJobStore {
     }
 
     public Optional<IngestJob> find(UUID jobId) {
-        return jdbc.sql("SELECT job_id, run_id, shard_id, status, failed_stage FROM ingest_jobs WHERE job_id = :jobId")
+        return jdbc.sql("""
+                SELECT job_id, run_id, shard_id, status, CASE WHEN status='FAILED' THEN failed_stage END AS failed_stage
+                FROM ingest_jobs WHERE job_id = :jobId
+                """)
                 .param("jobId", jobId)
                 .query(IngestJob.class)
                 .optional();

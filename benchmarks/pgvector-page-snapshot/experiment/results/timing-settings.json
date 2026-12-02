@@ -1,0 +1,28 @@
+{
+  "order": "ABBABAABABBA",
+  "images": {
+    "A": "sha256:28364d5a4b6874fbed4588b4ff8cb4858d10d5ec4398be441e903104579bcd1b",
+    "B": "sha256:bd6e1baf7ec766dddab498cda971a1fcf455c5d16ba410dbb5de0564a7665670"
+  },
+  "inputHashes": {
+    "manifest": "9c4d5e0b4566cb89cdc3e7b7d2aaeaba5c860c198d3b8572fa6d26698ec95f65",
+    "model": "e3dde332c13808c718680e7bf74a574e7e5d06f55bd6e1527e51509dcb8206f3",
+    "tokenizer": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0"
+  },
+  "jarSha256": "bf026c902fe5363b89b6166eb61c76383eba78945845b2e92ce2ec555272c143",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "machine": "arm64",
+  "cores": 18,
+  "java": "openjdk 21.0.7 2025-04-15 LTS\nOpenJDK Runtime Environment Temurin-21.0.7+6 (build 21.0.7+6-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.7+6 (build 21.0.7+6-LTS, mixed mode, sharing)",
+  "workers": 8,
+  "window": 128,
+  "batch": 16,
+  "chunk": 256,
+  "overlap": 64,
+  "modelDimensions": 384,
+  "onnxIntraOp": "default",
+  "m": 16,
+  "efConstruction": 64,
+  "efSearch": 64,
+  "diagnostic": false
+}

@@ -1,0 +1,48 @@
+[
+  {
+    "workers": 1,
+    "modelFormat": "MLProgram",
+    "pid": 29964,
+    "partitions": 19,
+    "graphNodes": 323,
+    "coremlNodes": 284,
+    "ortCalls": 40,
+    "profiledEvents": {
+      "CPUExecutionProvider": 1560,
+      "CoreMLExecutionProvider": 760
+    },
+    "traceSeconds": 14.97512,
+    "processGpuActiveRows": {},
+    "processComputeUnionMs": 0.0,
+    "allProcessesGpuRows": 11506,
+    "planNonConstantOps": {},
+    "plannedGpuOps": {}
+  },
+  {
+    "workers": 4,
+    "modelFormat": "NeuralNetwork",
+    "pid": 30754,
+    "partitions": 49,
+    "graphNodes": 323,
+    "coremlNodes": 231,
+    "ortCalls": 67,
+    "profiledEvents": {
+      "CPUExecutionProvider": 6164,
+      "CoreMLExecutionProvider": 3283
+    },
+    "traceSeconds": 18.890249,
+    "processGpuActiveRows": {
+      "Compute": 299,
+      "Fragment": 1
+    },
+    "processComputeUnionMs": 121.785327,
+    "allProcessesGpuRows": 25813,
+    "planNonConstantOps": {
+      "MLCPUComputeDevice": 225,
+      "MLGPUComputeDevice": 6
+    },
+    "plannedGpuOps": {
+      "transpose": 6
+    }
+  }
+]

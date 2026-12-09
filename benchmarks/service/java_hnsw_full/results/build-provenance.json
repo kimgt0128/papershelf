@@ -1,0 +1,16 @@
+{
+  "commit": "e4122a36e837e722df0ed19d42e92d65cda57f9c",
+  "originalJarSha256": "bf026c902fe5363b89b6166eb61c76383eba78945845b2e92ce2ec555272c143",
+  "patchSha256": "6ccab4f7db16828215300c04bfd3ab0b7e1bf57eea904551c31b2302efff7d65",
+  "serviceHookSha256": "d8f14c5e32864704cd61c96e5ddc78ab2504b088aa4d0cd31d3b46433bba248f",
+  "variants": {
+    "upstream": {
+      "classSha256": "e81880a78817aa89bff077730678dcea742eb521d7c4eda0eb4c7009a091a71c",
+      "jarSha256": "8172080fff6f10cb23f0c373c641e07dd24a283e231e266efbddffd96c30db80"
+    },
+    "snapshot": {
+      "classSha256": "66db668d94adc7babaa4d9920e74dfc9a59616cbbbb94d35bc13bd403317c071",
+      "jarSha256": "c40096492e5075b983857497c08a4bfade5e4b50b158e5d183c310a3b765d635"
+    }
+  }
+}

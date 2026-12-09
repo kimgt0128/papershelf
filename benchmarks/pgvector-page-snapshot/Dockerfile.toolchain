@@ -1,0 +1,3 @@
+FROM pgvector/pgvector@sha256:7d0a41464797aeb9862dfdc0bbf1526b82cfd324cdd8036df19e3545f4a9ccb8
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential postgresql-server-dev-17 patch && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,21 @@
+{
+  "serviceRevision": "e4122a36e837e722df0ed19d42e92d65cda57f9c",
+  "serviceJarSha256": "bf026c902fe5363b89b6166eb61c76383eba78945845b2e92ce2ec555272c143",
+  "serviceIncludesJavaHnswBenchmarkAdapter": false,
+  "upstreamPgvectorRevision": "f37c13f68b57d2c3472b2214fbcff699d6d34876",
+  "checkedSoSha256": {
+    "upstream": "8d4fce17a71e45a99e96dfa7c163c509d25acec04a69a8595ae938d1af094074",
+    "snapshot": "7053b26666f34a2813486fd603f6ad2a7fadf1de3c7392395ba9ba71b0eabad6"
+  },
+  "previousNativeIndex": {
+    "method": "hnsw",
+    "ready": true,
+    "valid": true,
+    "definition": "CREATE INDEX passages_embedding_hnsw ON public.passages USING hnsw (embedding vector_cosine_ops)"
+  },
+  "initialSmokeUsedInTiming": false,
+  "cpuModel": "Apple M5 Pro",
+  "timingOrder": "ABBABAABABBA",
+  "diagnosticOrder": "ABBA",
+  "postMeasurementPageLayout": "PostgreSQL 17 little-endian, 8192-byte page; pgvector 0.8.7"
+}

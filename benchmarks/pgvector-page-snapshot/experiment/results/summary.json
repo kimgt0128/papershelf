@@ -1,0 +1,117 @@
+{
+  "timing": {
+    "elapsedMs": {
+      "upstream": 28198.725604166673,
+      "snapshot": 28607.109298499996,
+      "delta": 408.38369433332264,
+      "percent": 1.4482345765050475
+    },
+    "jdbcMsPerPaper": {
+      "upstream": 169.21864569000002,
+      "snapshot": 174.72818893333334,
+      "delta": 5.509543243333326,
+      "percent": 3.2558724370283176
+    },
+    "embeddingMsPerPaper": {
+      "upstream": 1854.4051207516668,
+      "snapshot": 1875.5740198583333,
+      "delta": 21.16889910666646,
+      "percent": 1.1415466269897756
+    },
+    "serviceCpuMsPerVector": {
+      "upstream": 36.65764086174242,
+      "snapshot": 37.10138494318182,
+      "delta": 0.44374408143939803,
+      "percent": 1.2105091080820474
+    },
+    "dbCpuMsPerVector": {
+      "upstream": 1.4667546460700758,
+      "snapshot": 1.5164573271780302,
+      "delta": 0.049702681107954394,
+      "percent": 3.3886158970843905
+    },
+    "heapPeakMiB": {
+      "upstream": 1123.770341237386,
+      "snapshot": 1087.0489298502605,
+      "delta": -36.7214113871255,
+      "percent": -3.267697147683346
+    },
+    "rssPeakMiB": {
+      "upstream": 2962.6692708333335,
+      "snapshot": 2847.7005208333335,
+      "delta": -114.96875,
+      "percent": -3.8805799598299995
+    },
+    "recallAt10": {
+      "upstream": 0.9986979166666666,
+      "snapshot": 0.99921875,
+      "delta": 0.0005208333333334147,
+      "percent": 0.052151238591924276
+    },
+    "pooledVectorsPerSecond": {
+      "upstream": 399.4506758254217,
+      "snapshot": 393.74827713160886,
+      "delta": -5.702398693812825,
+      "percent": -1.4275601567150797
+    }
+  },
+  "diagnostic": {
+    "loads": {
+      "upstream": 8308163,
+      "snapshot": 8291180.5,
+      "delta": -16982.5,
+      "percent": -0.2044074002881313
+    },
+    "distance_calls": {
+      "upstream": 8308163,
+      "snapshot": 8291180.5,
+      "delta": -16982.5,
+      "percent": -0.2044074002881313
+    },
+    "held_ns": {
+      "upstream": 3130218861,
+      "snapshot": 2863556047.5,
+      "delta": -266662813.5,
+      "percent": -8.518983027749382
+    },
+    "acquire_ns": {
+      "upstream": 166279466.5,
+      "snapshot": 167365211,
+      "delta": 1085744.5,
+      "percent": 0.6529636658414439
+    },
+    "pooledHeldNsPerLoad": {
+      "upstream": 376.76425715287485,
+      "snapshot": 345.3737435218061,
+      "delta": -31.390513631068757,
+      "percent": -8.331606046783735
+    },
+    "pooledAcquireNsPerLoad": {
+      "upstream": 20.01398702697576,
+      "snapshot": 20.18593263046197,
+      "delta": 0.17194560348621124,
+      "percent": 0.8591271856749794
+    }
+  },
+  "fasterPairs": 2,
+  "pgSettings": {
+    "autovacuum": "on",
+    "block_size": "8192",
+    "effective_cache_size": "524288",
+    "fsync": "on",
+    "full_page_writes": "on",
+    "maintenance_work_mem": "65536",
+    "max_connections": "100",
+    "max_parallel_workers": "8",
+    "server_version": "17.11 (Debian 17.11-1.pgdg12+2)",
+    "shared_buffers": "16384",
+    "synchronous_commit": "on",
+    "wal_level": "replica",
+    "work_mem": "4096",
+    "extension": "0.8.7",
+    "index": "CREATE INDEX passages_embedding_hnsw ON public.passages USING hnsw (embedding vector_cosine_ops)",
+    "readyValid": "t"
+  },
+  "totalTimingRuns": 12,
+  "totalDiagnosticRuns": 4
+}

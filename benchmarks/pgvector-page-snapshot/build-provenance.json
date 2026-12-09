@@ -1,0 +1,42 @@
+{
+  "pgvectorCommit": "f37c13f68b57d2c3472b2214fbcff699d6d34876",
+  "pgvectorTag": "v0.8.7",
+  "baseImage": "pgvector/pgvector@sha256:7d0a41464797aeb9862dfdc0bbf1526b82cfd324cdd8036df19e3545f4a9ccb8",
+  "toolchainImageId": "sha256:e77ce40a58ad02174101d22d8f98d1b205e0a80350a58508852eacc4e4d8bbf3",
+  "compilerPackages": [
+    "clang-19 1:19.1.7-3~deb12u1",
+    "gcc-12 12.2.0-14+deb12u1",
+    "postgresql-server-dev-17 17.12-1.pgdg12+1"
+  ],
+  "compilerFlags": {
+    "OPTFLAGS": "",
+    "source": "pgvector v0.8.7 Makefile and PostgreSQL PGXS defaults"
+  },
+  "arch": "aarch64",
+  "images": {
+    "upstream": {
+      "tag": "papershelf/pgvector-page-snapshot:0.8.7-upstream",
+      "id": "sha256:28364d5a4b6874fbed4588b4ff8cb4858d10d5ec4398be441e903104579bcd1b",
+      "runtime": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)",
+      "librarySha256": "8d4fce17a71e45a99e96dfa7c163c509d25acec04a69a8595ae938d1af094074"
+    },
+    "snapshot": {
+      "tag": "papershelf/pgvector-page-snapshot:0.8.7-snapshot",
+      "id": "sha256:bd6e1baf7ec766dddab498cda971a1fcf455c5d16ba410dbb5de0564a7665670",
+      "runtime": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)",
+      "librarySha256": "7053b26666f34a2813486fd603f6ad2a7fadf1de3c7392395ba9ba71b0eabad6"
+    },
+    "upstream-diag": {
+      "tag": "papershelf/pgvector-page-snapshot:0.8.7-upstream-diag",
+      "id": "sha256:2f3693f571a082d1c8c87d6d6a5b7cca32c4012e63528d87435f5608e0d8386c",
+      "runtime": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)",
+      "librarySha256": "bcda6dc55bfd30a0e1ce22eb0eec0b5717b5a7656777bd29e6dfa60e82706d36"
+    },
+    "snapshot-diag": {
+      "tag": "papershelf/pgvector-page-snapshot:0.8.7-snapshot-diag",
+      "id": "sha256:5548f9fa3d40f30d86c89c7a5ebe46ac919c3c9251e571ea95b76eea77c88a8f",
+      "runtime": "postgres (PostgreSQL) 17.11 (Debian 17.11-1.pgdg12+2)",
+      "librarySha256": "504dff59c42f3a1664256e6b25bd6fdca58df4f5a737ef56bc3438aca9fc77af"
+    }
+  }
+}

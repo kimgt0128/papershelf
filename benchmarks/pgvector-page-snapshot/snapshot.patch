@@ -1,0 +1,81 @@
+diff --git a/src/hnswutils.c b/src/hnswutils.c
+index 8e6ac2a..d3fb5a1 100644
+--- a/src/hnswutils.c
++++ b/src/hnswutils.c
+@@ -536,11 +536,14 @@ HnswGetDistance(Datum a, Datum b, HnswSupport * support)
+  * Load an element and optionally get its distance from q
+  */
+ static void
+-HnswLoadElementImpl(BlockNumber blkno, OffsetNumber offno, double *distance, HnswQuery * q, Relation index, HnswSupport * support, bool loadVec, double *maxDistance, HnswElement * element)
++HnswLoadElementImpl(BlockNumber blkno, OffsetNumber offno, double *distance, HnswQuery * q, Relation index, HnswSupport * support, bool loadVec, double *maxDistance, HnswElement * element, bool newNeighbor)
+ {
+ 	Buffer		buf;
+ 	Page		page;
+ 	HnswElementTuple etup;
++	HnswElementTupleData header;
++	Datum		copiedValue = (Datum) 0;
++	bool		snapshot = newNeighbor && DatumGetPointer(q->value) != NULL;
+ 
+ 	/* Read vector */
+ 	buf = ReadBuffer(index, blkno);
+@@ -554,8 +557,16 @@ HnswLoadElementImpl(BlockNumber blkno, OffsetNumber offno, double *distance, Hns
+ 	if (unlikely(etup->deleted))
+ 		elog(ERROR, "cannot load deleted element");
+ 
+-	/* Calculate distance */
+-	if (distance != NULL)
++	if (snapshot)
++	{
++		/* Keep the vector and all metadata from the same locked tuple version. */
++		memcpy(&header, etup, offsetof(HnswElementTupleData, data));
++		copiedValue = datumCopy(PointerGetDatum(&etup->data), false, -1);
++		UnlockReleaseBuffer(buf);
++		etup = &header;
++		*distance = HnswGetDistance(q->value, copiedValue, support);
++	}
++	else if (distance != NULL)
+ 	{
+ 		if (DatumGetPointer(q->value) == NULL)
+ 			*distance = 0;
+@@ -569,10 +580,21 @@ HnswLoadElementImpl(BlockNumber blkno, OffsetNumber offno, double *distance, Hns
+ 		if (*element == NULL)
+ 			*element = HnswInitElementFromBlock(blkno, offno);
+ 
+-		HnswLoadElementFromTuple(*element, etup, true, loadVec);
++		/* header.data is never read. Transfer the owned datum when selected. */
++		HnswLoadElementFromTuple(*element, etup, true, loadVec && !snapshot);
++		if (snapshot && loadVec)
++		{
++			char	   *base = NULL;
++
++			HnswPtrStore(base, (*element)->value, (char *) DatumGetPointer(copiedValue));
++			copiedValue = (Datum) 0;
++		}
+ 	}
+ 
+-	UnlockReleaseBuffer(buf);
++	if (!snapshot)
++		UnlockReleaseBuffer(buf);
++	if (copiedValue != (Datum) 0)
++		pfree(DatumGetPointer(copiedValue));
+ }
+ 
+ /*
+@@ -581,7 +603,7 @@ HnswLoadElementImpl(BlockNumber blkno, OffsetNumber offno, double *distance, Hns
+ void
+ HnswLoadElement(HnswElement element, double *distance, HnswQuery * q, Relation index, HnswSupport * support, bool loadVec, double *maxDistance)
+ {
+-	HnswLoadElementImpl(element->blkno, element->offno, distance, q, index, support, loadVec, maxDistance, &element);
++	HnswLoadElementImpl(element->blkno, element->offno, distance, q, index, support, loadVec, maxDistance, &element, false);
+ }
+ 
+ /*
+@@ -930,7 +952,7 @@ HnswSearchLayer(char *base, HnswQuery * q, List *ep, int ef, int lc, Relation in
+ 
+ 				/* Avoid any allocations if not adding */
+ 				eElement = NULL;
+-				HnswLoadElementImpl(blkno, offno, &eDistance, q, index, support, inserting, alwaysAdd || discarded != NULL ? NULL : &f->distance, &eElement);
++				HnswLoadElementImpl(blkno, offno, &eDistance, q, index, support, inserting, alwaysAdd || discarded != NULL ? NULL : &f->distance, &eElement, inserting && skipElement == NULL);
+ 
+ 				if (eElement == NULL)
+ 					continue;

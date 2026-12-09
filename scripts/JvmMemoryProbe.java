@@ -37,6 +37,7 @@ class JvmMemoryProbe {
              var requests = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
             var server = connector.getMBeanServerConnection();
             var runtime = ManagementFactory.getPlatformMXBean(server, RuntimeMXBean.class);
+            var os = ManagementFactory.getPlatformMXBean(server, com.sun.management.OperatingSystemMXBean.class);
             var memory = ManagementFactory.getPlatformMXBean(server, MemoryMXBean.class);
             var collectors = ManagementFactory.getPlatformMXBeans(server, GarbageCollectorMXBean.class).stream()
                     .sorted(Comparator.comparing(GarbageCollectorMXBean::getName)).toList();
@@ -50,6 +51,8 @@ class JvmMemoryProbe {
                 var heap = memory.getHeapMemoryUsage();
                 var nonheap = memory.getNonHeapMemoryUsage();
                 var sample = new StringJoiner("\t");
+                sample.add(Long.toString(runtime.getUptime()));
+                sample.add(Long.toString(os.getProcessCpuTime()));
                 for (long bytes : new long[] {heap.getUsed(), heap.getCommitted(), heap.getMax(),
                         nonheap.getUsed(), nonheap.getCommitted()}) {
                     sample.add(Long.toString(bytes));

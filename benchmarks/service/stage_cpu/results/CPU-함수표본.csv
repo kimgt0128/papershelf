@@ -1,0 +1,11 @@
+﻿workers,trial,group,samples,matrix,lock,spin,other,matrix_pct,java_monitors_in_embedding,top_leaf
+1,r1-w1,caller,8234,6931,3,0,1300,84.17537041535098,0,.LZero.Compute16.x4.BlockBy4Loop
+1,r1-w1,helper,65949,52041,2,0,13906,78.91097666378565,0,.LZero.Compute16.x4.BlockBy4Loop
+2,capture-w2,caller,13964,11242,2,0,2720,80.50701804640504,0,.LZero.Compute16.x4.BlockBy4Loop
+2,capture-w2,helper,70968,54927,0,0,16041,77.39685492052756,0,.LZero.Compute16.x4.BlockBy4Loop
+4,r1-w4,caller,28315,22745,5,0,5565,80.32844781917711,0,.LZero.Compute16.x4.BlockBy4Loop
+4,r1-w4,helper,70490,59476,3,0,11011,84.37508866505887,0,.LAdd.Compute16.x4.BlockBy4Loop
+8,r1-w8,caller,28061,23376,4,0,4681,83.3042300702042,0,.LZero.Compute16.x4.BlockBy4Loop
+8,r1-w8,helper,31128,28956,0,0,2172,93.02235929067078,0,.LAdd.Compute16.x4.BlockBy4Loop
+16,r1-w16,caller,63462,53572,3,0,9887,84.4158709148782,0,.LZero.Compute16.x4.BlockBy4Loop
+16,r1-w16,helper,54649,52616,0,0,2033,96.27989533202803,0,.LAdd.Compute16.x4.BlockBy4Loop

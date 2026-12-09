@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class PassageVectorWriter {
     private static final Logger log = LoggerFactory.getLogger(PassageVectorWriter.class);
+    private static final Logger jdbcTrace = LoggerFactory.getLogger("papershelf.diagnostics.jdbc");
     private final SectionAwareChunker chunker;
     private final EmbeddingModel model;
     private final JdbcTemplate jdbc;
@@ -95,7 +96,11 @@ public class PassageVectorWriter {
                     INSERT INTO passages (paper_id, version, paragraph_id, start_offset, text, embedding)
                     VALUES (?, ?, ?, ?, ?, ?::vector)
                     """, rows);
-            writeNanos += System.nanoTime() - started;
+            long finished = System.nanoTime();
+            writeNanos += finished - started;
+            jdbcTrace.atDebug().addKeyValue("paper_id", paper).addKeyValue("version", version)
+                    .addKeyValue("batch_rows", rows.size()).addKeyValue("start_ns", started)
+                    .addKeyValue("end_ns", finished).log("passage.jdbc.batch");
             start = end;
         }
         return writeNanos;

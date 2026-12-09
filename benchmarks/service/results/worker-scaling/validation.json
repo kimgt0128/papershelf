@@ -1,0 +1,17 @@
+{
+  "papers": 300,
+  "successfulTrials": 5,
+  "jobsPerTrial": 30,
+  "vectorsPerTrial": 32881,
+  "actualMeanBodyTokens": 10170.246666666666,
+  "body_tokens": 3051074,
+  "chunks": 32881,
+  "embedding_input_tokens": 3243059,
+  "padded_positions": 4666479,
+  "manifestSha256": "72ccd7f5c32be9f5740c7125e2e25734914b1e2bebd72bd88cdc685f9c0fbab0",
+  "vectorsChecksum": "d89f31e0699cb2445f94f8835b40d49f",
+  "profile": "384/WINDOW/256/64/e3dde332c13808c718680e7bf74a574e7e5d06f55bd6e1527e51509dcb8206f3/da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+  "fastestObservedWorkers": 4,
+  "fastestObservedSeconds": 255.06994108300006,
+  "reductionFromOneWorkerPercent": 26.720044482066573
+}

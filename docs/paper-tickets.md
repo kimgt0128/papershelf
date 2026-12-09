@@ -17,6 +17,8 @@ python3 scripts/fetch_corpus.py corpus/ticket-100
 
 위 명령은 기존 티켓 실험의 정렬 범위인 64개 청크를 사용한다. 128개 청크로 비교하려면 `--papershelf.embedding-window-batches=8`로 실행한다. 두 조건 모두 모델에는 최대 16개씩 전달한다.
 
+128개 범위에서 정렬 기준을 비교할 때는 `--papershelf.embedding-sort-by=CHARACTERS`와 `--papershelf.embedding-sort-by=TOKENS`를 각각 새 실험 DB에서 실행한다. `paper.index.batches` 로그 한 건은 논문 한 편을 나타낸다. `model_calls`는 모델 호출 횟수, `input_tokens`는 실제 토큰 합이다. `model_input_slots`는 각 호출에서 가장 긴 청크의 토큰 수에 그 호출의 청크 수를 곱해 합산한 값이다. 여기서 실제 토큰 합을 빼면 패딩 자리 수인 `padding_slots`가 된다.
+
 [`manifest.txt`](../corpus/ticket-100/manifest.txt)는 실험에 쓴 100개 버전을 고정한다. 다운로드 스크립트는 [원문 목록](../corpus/ticket-100/inventory.csv)의 SHA-256과 HTML을 대조한다. 원문을 이미 모아 두었다면 `--reuse-shard <HTML이_있는_디렉터리>`를 덧붙인다.
 
 별도 터미널에서 한 번 접수한다. 스크립트가 `POST /ingest`의 작업 ID로 `GET /jobs/{jobId}`를 조회하고, 첫 요청부터 전체 완료 확인까지의 초를 새 JSON 파일에 쓴다.

@@ -11,11 +11,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class SectionAwareChunker {
     public enum Strategy { AUTO, BISECT, WINDOW }
-    public record Chunk(int paragraphId, int startOffset, String text) {}
+    public record Chunk(int paragraphId, int startOffset, String text, int tokenCount) {}
     private final HuggingFaceTokenizer tokenizer;
     private final int maxTokens;
     private final int overlap;
     private final Strategy strategy;
+    private final int specialTokens;
 
     public SectionAwareChunker(HuggingFaceTokenizer tokenizer) {
         this(tokenizer, 256, 0, Strategy.AUTO);
@@ -34,6 +35,8 @@ public class SectionAwareChunker {
         this.maxTokens = maxTokens;
         this.overlap = overlap;
         this.strategy = strategy == Strategy.AUTO ? (overlap == 0 ? Strategy.BISECT : Strategy.WINDOW) : strategy;
+        this.specialTokens = tokenizer.encode("", true, false).getIds().length
+                - tokenizer.encode("", false, false).getIds().length;
     }
 
     String profile() { return strategy + "/" + maxTokens + "/" + overlap; }
@@ -50,8 +53,9 @@ public class SectionAwareChunker {
 
     private void split(int id, int offset, String text, List<Chunk> chunks) {
         if (text.isBlank()) return;
-        if (tokenizer.encode(text, true, false).getIds().length <= maxTokens) {
-            chunks.add(new Chunk(id, offset, text));
+        int tokenCount = tokenizer.encode(text, true, false).getIds().length;
+        if (tokenCount <= maxTokens) {
+            chunks.add(new Chunk(id, offset, text, tokenCount));
             return;
         }
         int middle = text.length() / 2;
@@ -70,7 +74,7 @@ public class SectionAwareChunker {
         if (text.isBlank()) return;
         var spans = tokenizer.encode(text, false, false).getCharTokenSpans();
         if (spans.length <= maxTokens - 2) {
-            chunks.add(new Chunk(paragraph.paragraphId(), 0, text));
+            chunks.add(new Chunk(paragraph.paragraphId(), 0, text, spans.length + specialTokens));
             return;
         }
         // DJL offsets are Unicode code points; source IDs use Java UTF-16 offsets.
@@ -90,12 +94,14 @@ public class SectionAwareChunker {
             int end = Math.min(spans.length, start + maxTokens - 2);
             String part = text.substring(offsets[start], offsets[end]);
             // A WordPiece fragment can tokenize differently in isolation.
-            while (end > start && tokenizer.encode(part, true, false).getIds().length > maxTokens) {
+            int tokenCount = tokenizer.encode(part, true, false).getIds().length;
+            while (end > start && tokenCount > maxTokens) {
                 end--;
                 part = text.substring(offsets[start], offsets[end]);
+                tokenCount = tokenizer.encode(part, true, false).getIds().length;
             }
             if (part.isEmpty()) throw new IllegalStateException("No valid token window at " + offsets[start]);
-            chunks.add(new Chunk(paragraph.paragraphId(), offsets[start], part));
+            chunks.add(new Chunk(paragraph.paragraphId(), offsets[start], part, tokenCount));
             if (end == spans.length) break;
             int next = Math.max(start + 1, end - overlap);
             while (offsets[next] == offsets[start]) next++;

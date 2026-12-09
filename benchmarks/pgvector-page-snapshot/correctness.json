@@ -1,0 +1,56 @@
+{
+  "upstream": {
+    "version": "0.8.7",
+    "imageId": "sha256:28364d5a4b6874fbed4588b4ff8cb4858d10d5ec4398be441e903104579bcd1b",
+    "librarySha256": "8d4fce17a71e45a99e96dfa7c163c509d25acec04a69a8595ae938d1af094074",
+    "matches": {
+      "dense": 160,
+      "half": 160,
+      "sparse": 160,
+      "bits": 160
+    },
+    "initialResultSha256": "0658c1f8f2b76d6e450bee8388d83519ab14760985b71c692c9df5fb35759acc",
+    "postVacuumMatches": 160,
+    "postVacuumResultSha256": "d199a0bd71bbbaf660d4a998b8a4cadc5c1592c22dca4c33508ae3167adeeac7",
+    "duplicateIds": 29,
+    "overlapObserved": [
+      "page_reader,page_writer",
+      "page_vacuum,page_writer"
+    ],
+    "readerQueries": 100,
+    "updateRounds": 10,
+    "concurrentVacuumPasses": 16
+  },
+  "snapshot": {
+    "version": "0.8.7",
+    "imageId": "sha256:bd6e1baf7ec766dddab498cda971a1fcf455c5d16ba410dbb5de0564a7665670",
+    "librarySha256": "7053b26666f34a2813486fd603f6ad2a7fadf1de3c7392395ba9ba71b0eabad6",
+    "matches": {
+      "dense": 160,
+      "half": 160,
+      "sparse": 160,
+      "bits": 160
+    },
+    "initialResultSha256": "0658c1f8f2b76d6e450bee8388d83519ab14760985b71c692c9df5fb35759acc",
+    "postVacuumMatches": 160,
+    "postVacuumResultSha256": "d199a0bd71bbbaf660d4a998b8a4cadc5c1592c22dca4c33508ae3167adeeac7",
+    "duplicateIds": 29,
+    "overlapObserved": [
+      "page_reader,page_writer",
+      "page_vacuum,page_writer"
+    ],
+    "readerQueries": 100,
+    "updateRounds": 10,
+    "concurrentVacuumPasses": 16
+  },
+  "diagnosticScope": {
+    "upstream": {
+      "insertCandidateLoads": 4783,
+      "newRecordsFromSelectDeleteVacuum": 0
+    },
+    "snapshot": {
+      "insertCandidateLoads": 4573,
+      "newRecordsFromSelectDeleteVacuum": 0
+    }
+  }
+}
